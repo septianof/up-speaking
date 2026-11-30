@@ -29,6 +29,7 @@ export default function AdminQuestionsPage() {
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editTarget, setEditTarget] = useState<QuestionItem | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<QuestionItem | null>(null);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
 
   // SWR: Otomatis cache-first dengan revalidasi fokus
   const { data, isLoading, isValidating, mutate } = useSWR<{ questions: ApiQuestion[] }>(
@@ -81,13 +82,39 @@ export default function AdminQuestionsPage() {
       });
       if (res.ok) {
         setDeleteTarget(null);
+        setDeleteError(null);
         mutate();
       } else {
         const data = await res.json();
+        if (res.status === 409) {
+          setDeleteError(data.error || "soal sudah pernah dikerjakan, gunakan Nonaktifkan.");
+          return;
+        }
         alert(data.error || "Gagal menghapus butir soal.");
       }
     } catch {
       alert("Terjadi kendala jaringan saat menghapus soal.");
+    }
+  };
+
+  const handleDeactivate = async () => {
+    if (!deleteTarget) return;
+    try {
+      const res = await fetch(`/api/admin/questions/${deleteTarget.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ isActive: false }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        alert(data.error || "Gagal menonaktifkan butir soal.");
+        return;
+      }
+      setDeleteTarget(null);
+      setDeleteError(null);
+      mutate();
+    } catch {
+      alert("Terjadi kendala jaringan saat menonaktifkan soal.");
     }
   };
 
@@ -339,7 +366,10 @@ export default function AdminQuestionsPage() {
       {/* Delete Confirmation Modal */}
       <Modal
         isOpen={Boolean(deleteTarget)}
-        onClose={() => setDeleteTarget(null)}
+        onClose={() => {
+          setDeleteTarget(null);
+          setDeleteError(null);
+        }}
         title="Hapus Butir Soal"
         maxWidth="sm"
       >
@@ -357,6 +387,13 @@ export default function AdminQuestionsPage() {
             </p>
           )}
 
+          {deleteError && (
+            <div className="rounded-xl border border-accent-200 bg-accent-50 p-3 text-xs text-accent-700">
+              <p>{deleteError}</p>
+              <p className="mt-1">Pilih Nonaktifkan agar soal tidak lagi masuk ke paket ujian.</p>
+            </div>
+          )}
+
           <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-surface-border">
             <Button
               type="button"
@@ -366,14 +403,25 @@ export default function AdminQuestionsPage() {
             >
               Batal
             </Button>
-            <Button
-              type="button"
-              variant="accent"
-              size="md"
-              onClick={handleDeleteConfirm}
-            >
-              Hapus Soal
-            </Button>
+            {deleteError ? (
+              <Button
+                type="button"
+                variant="primary"
+                size="md"
+                onClick={handleDeactivate}
+              >
+                Nonaktifkan
+              </Button>
+            ) : (
+              <Button
+                type="button"
+                variant="accent"
+                size="md"
+                onClick={handleDeleteConfirm}
+              >
+                Hapus Soal
+              </Button>
+            )}
           </div>
         </div>
       </Modal>

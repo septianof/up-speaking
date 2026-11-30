@@ -22,7 +22,8 @@ CREATE TABLE IF NOT EXISTS public.students (
     full_name VARCHAR(150) NOT NULL,
     phone_number VARCHAR(20) NOT NULL,
     target_level VARCHAR(30) NOT NULL CHECK (target_level IN ('ELEMENTARY', 'HIGH_SCHOOL')),
-    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    CONSTRAINT students_full_name_phone_number_key UNIQUE (full_name, phone_number)
 );
 
 CREATE INDEX IF NOT EXISTS idx_students_lookup ON public.students(full_name, phone_number);

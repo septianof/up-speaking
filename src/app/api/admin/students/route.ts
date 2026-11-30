@@ -203,6 +203,13 @@ export async function POST(request: Request) {
       .select('*')
       .single()
 
+    if (insertError?.code === '23505') {
+      return NextResponse.json(
+        { error: 'Siswa dengan nama dan nomor HP ini sudah terdaftar di sistem.' },
+        { status: 409 }
+      )
+    }
+
     if (insertError || !newStudent) {
       console.error('Error inserting student:', insertError)
       return NextResponse.json(
@@ -292,6 +299,13 @@ export async function PUT(request: Request) {
       .eq('id', id)
       .select('*')
       .single()
+
+    if (updateError?.code === '23505') {
+      return NextResponse.json(
+        { error: 'Siswa lain dengan nama dan nomor HP yang sama sudah ada di sistem.' },
+        { status: 409 }
+      )
+    }
 
     if (updateError || !updatedStudent) {
       console.error('Error updating student:', updateError)

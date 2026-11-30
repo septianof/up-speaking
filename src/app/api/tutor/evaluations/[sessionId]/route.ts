@@ -249,6 +249,16 @@ export async function POST(
       return auth.errorResponse
     }
 
+    if (
+      auth.profile.role !== 'TUTOR_ELEMENTARY' &&
+      auth.profile.role !== 'TUTOR_HIGH_SCHOOL'
+    ) {
+      return NextResponse.json(
+        { error: 'Akses ditolak: hanya tutor yang dapat menyimpan evaluasi siswa.' },
+        { status: 403 }
+      )
+    }
+
     const sessionId = params.sessionId
     const body = await request.json()
     const parsed = finalizeEvaluationSchema.safeParse(body)
@@ -261,11 +271,7 @@ export async function POST(
     }
 
     const { assignedLevel, tutorNotes } = parsed.data
-    // Tentukan tutorId secara aman: Jika Admin, boleh menentukan tutorId spesifik; jika Tutor, wajib ID miliknya sendiri
-    const tutorId =
-      auth.profile.role === 'ADMIN' && parsed.data.tutorId
-        ? parsed.data.tutorId
-        : auth.profile.id
+    const tutorId = auth.profile.id
 
     const supabase = createAdminClient()
 
@@ -283,25 +289,23 @@ export async function POST(
       )
     }
 
-    if (auth.profile.role !== 'ADMIN') {
-      const studentData = normalizeSingleRelation(
-        targetSession.students as unknown as
-          | { target_level: string }
-          | { target_level: string }[]
-      )
-      const allowedLevel =
-        auth.profile.role === 'TUTOR_ELEMENTARY' ? 'ELEMENTARY' : 'HIGH_SCHOOL'
+    const studentData = normalizeSingleRelation(
+      targetSession.students as unknown as
+        | { target_level: string }
+        | { target_level: string }[]
+    )
+    const allowedLevel =
+      auth.profile.role === 'TUTOR_ELEMENTARY' ? 'ELEMENTARY' : 'HIGH_SCHOOL'
 
-      if (studentData?.target_level !== allowedLevel) {
-        return NextResponse.json(
-          {
-            error: `Akses ditolak: Anda hanya berwenang mengevaluasi siswa jenjang ${
-              allowedLevel === 'ELEMENTARY' ? 'Elementary' : 'High School'
-            }.`,
-          },
-          { status: 403 }
-        )
-      }
+    if (studentData?.target_level !== allowedLevel) {
+      return NextResponse.json(
+        {
+          error: `Akses ditolak: Anda hanya berwenang mengevaluasi siswa jenjang ${
+            allowedLevel === 'ELEMENTARY' ? 'Elementary' : 'High School'
+          }.`,
+        },
+        { status: 403 }
+      )
     }
 
     // 1. Upsert ke tabel placement_evaluations

@@ -129,6 +129,26 @@ export async function DELETE(
     const questionId = params.id
     const supabase = createAdminClient()
 
+    const { count: responseCount, error: responseCheckError } = await supabase
+      .from('test_responses')
+      .select('id', { count: 'exact', head: true })
+      .eq('question_id', questionId)
+
+    if (responseCheckError) {
+      console.error('Error checking question responses before delete:', responseCheckError)
+      return NextResponse.json(
+        { error: 'Gagal memeriksa riwayat pengerjaan soal' },
+        { status: 500 }
+      )
+    }
+
+    if ((responseCount || 0) > 0) {
+      return NextResponse.json(
+        { error: 'soal sudah pernah dikerjakan, gunakan Nonaktifkan.' },
+        { status: 409 }
+      )
+    }
+
     const { error } = await supabase
       .from('questions')
       .delete()
@@ -148,6 +168,54 @@ export async function DELETE(
     })
   } catch (err) {
     console.error('Unexpected error in question DELETE:', err)
+    return NextResponse.json(
+      { error: 'Terjadi kesalahan internal server' },
+      { status: 500 }
+    )
+  }
+}
+
+const updateQuestionStatusSchema = z.object({
+  isActive: z.boolean(),
+})
+
+export async function PATCH(
+  request: Request,
+  { params }: { params: { id: string } }
+) {
+  try {
+    const auth = await verifyStaffAuth(['ADMIN'])
+    if (!auth.isAuthorized) {
+      return auth.errorResponse
+    }
+
+    const parsed = updateQuestionStatusSchema.safeParse(await request.json())
+    if (!parsed.success) {
+      return NextResponse.json(
+        { error: parsed.error.issues[0]?.message || 'Status soal tidak valid' },
+        { status: 400 }
+      )
+    }
+
+    const { error } = await createAdminClient()
+      .from('questions')
+      .update({ is_active: parsed.data.isActive })
+      .eq('id', params.id)
+
+    if (error) {
+      console.error('Error updating question status:', error)
+      return NextResponse.json(
+        { error: 'Gagal memperbarui status soal' },
+        { status: 500 }
+      )
+    }
+
+    return NextResponse.json({
+      success: true,
+      message: parsed.data.isActive ? 'Soal berhasil diaktifkan' : 'Soal berhasil dinonaktifkan',
+    })
+  } catch (err) {
+    console.error('Unexpected error in question PATCH:', err)
     return NextResponse.json(
       { error: 'Terjadi kesalahan internal server' },
       { status: 500 }
