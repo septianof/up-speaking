@@ -1,0 +1,41 @@
+﻿id,test,question_number,question,option_a,option_b,option_c,option_d,correct_answer,level,skill,indicator,cefr,requires_image,image_file
+sd_01,SD,1,My name … Rara.,am,is,are,,B,Novice,Grammar,To be (am/is/are),,False,
+sd_02,SD,2,Book means …,Pensil,Buku,Penghapus,,B,Novice,Vocabulary,Basic noun meaning,,False,
+sd_03,SD,3,What is this?,Orange,Apple,Pineapple,,C,Novice,Picture Vocabulary,Identify common object,,True,assets/images/img-000.png
+sd_04,SD,4,I have … dog.,an,the,a,,C,Novice,Grammar,Articles (a/an),,False,
+sd_05,SD,5,Happy means …,Sedih,Marah,Senang,,C,Novice,Vocabulary,Basic adjective meaning,,False,
+sd_06,SD,6,What is this?,Hospital,School,Library,,B,Novice,Picture Vocabulary,Identify common place,,True,assets/images/img-001.png
+sd_07,SD,7,We … classmates.,am,are,is,,B,Novice,Grammar,To be (plural),,False,
+sd_08,SD,8,… is my bag.,This,These,Those,,A,Novice,Grammar,Demonstrative pronoun,,False,
+sd_09,SD,9,My mother. … a teacher.,am,is,are,,B,Elementary,Grammar,Simple Present (to be),,False,
+sd_10,SD,10,Hospital means …,Rumah sakit,Perpustakaan,Taman,,A,Elementary,Vocabulary,Place vocabulary,,False,
+sd_11,SD,11,Who is he?,Farmer,Doctor,Chef,,C,Elementary,Picture Vocabulary,Occupation,,True,assets/images/img-003.png
+sd_12,SD,12,My brother … a bicycle.,have,has,having,,B,Elementary,Grammar,Have/Has,,False,
+sd_13,SD,13,Ride means …,Membaca,Mengendarai,Menulis,,B,Elementary,Vocabulary,Verb meaning,,False,
+sd_14,SD,14,What is this?,Museum,Bank,Supermarket,,B,Elementary,Picture Vocabulary,Public place,,True,assets/images/img-004.png
+sd_15,SD,15,There … three cats.,is,am,are,,C,Elementary,Grammar,There is / There are,,False,
+sd_16,SD,16,She can … English.,speaks,speaking,speak,,C,Elementary,Grammar,"Modal ""can""",,False,
+sd_17,SD,17,Look! The baby …,sleep,sleeps,is sleeping,,C,Talented,Grammar,Present Continuous,,True,assets/images/img-005.png
+sd_18,SD,18,Beautiful means …,Buruk,Cantik,Bahagia,,B,Talented,Vocabulary,Adjective meaning,,False,
+sd_19,SD,19,What is this?,Zebra,Horse,Deer,,C,Talented,Picture Vocabulary,Animal,,True,assets/images/img-006.png
+sd_20,SD,20,A lion is … than a rabbit.,big,bigger,biggest,,B,Talented,Grammar,Comparative adjective,,False,
+sd_21,SD,21,Yesterday means …,Hari ini,Besok,Kemarin,,C,Talented,Vocabulary,Time expression,,False,
+sd_22,SD,22,What is she doing?,Sweeping,Washing,Swimming,,A,Talented,Picture Vocabulary,Daily activity,,True,assets/images/img-008.png
+sd_23,SD,23,We … to Jakarta last week.,go,went,goes,,B,Talented,Grammar,Simple Past,,False,
+sd_24,SD,24,Strong means …,Lemah,Kurus,Kuat,,C,Talented,Vocabulary,Adjective meaning,,False,
+sd_25,SD,25,The cat is … the table.,under,between,on,,A,Super,Grammar,Preposition of place,,True,assets/images/img-009.png
+sd_26,SD,26,Carefully means …,Dengan cepat,Dengan hati-hati,Dengan keras,,B,Super,Vocabulary,Adverb meaning,,False,
+sd_27,SD,27,Who is she?,Police officer,Firefighter,Pilot,,C,Super,Picture Vocabulary,Occupation,,True,assets/images/img-010.png
+sd_28,SD,28,… do you go to school?,What,When,Which,,B,Super,Grammar,Question word,,False,
+sd_29,SD,29,Borrow means …,Membeli,Meminjam,Menggunakan,,B,Super,Vocabulary,Verb meaning,,False,
+sd_30,SD,30,What is this called?,Bus station,Airport,Harbor,,B,Super,Picture Vocabulary,Public place,,True,assets/images/img-011.png
+sd_31,SD,31,Students … wear their school uniform.,must,can,may,,A,Super,Grammar,"Modal ""must""",,False,
+sd_32,SD,32,Choose the correct sentence.,She have a doll.,She has a doll.,She having a doll.,,B,Super,Language Use,Sentence accuracy,,True,assets/images/img-013.png
+sd_33,SD,33,I have … my homework.,finish,finished,finishes,,B,Intersection,Grammar,Present Perfect,,False,
+sd_34,SD,34,Journey means …,Liburan,Perjalanan,Jalan,,B,Intersection,Vocabulary,Abstract noun meaning,,False,
+sd_35,SD,35,What is that?,Suitcase,Backpack,Wallet,,B,Intersection,Picture Vocabulary,Personal belongings,,True,assets/images/img-014.png
+sd_36,SD,36,Which sentence shows a future plan?,I went to Bali yesterday.,I am going to visit my grandmother next week.,I am eating lunch.,,B,Intersection,Language Use,Future plan,,False,
+sd_37,SD,37,Environment means …,Cuaca,Lingkungan,Bangunan,,B,Intersection,Vocabulary,Abstract noun meaning,,False,
+sd_38,SD,38,This symbol means …,Recycle,Wash,Plant,,A,Intersection,Picture Vocabulary,Symbol meaning,,True,assets/images/img-015.png
+sd_39,SD,39,"If it rains tomorrow, I … umbrella.",bring,brings,will bring,,C,Intersection,Grammar,First Conditional (will),,False,
+sd_40,SD,40,Choose the correct sentence.,I have never been to Bali.,I never has been to Bali.,I has never been to Bali,,A,Intersection,Language Use,Present Perfect usage,,False,
