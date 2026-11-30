@@ -147,6 +147,13 @@ export function useOfflineSync({
           return false
         }
 
+        if (res.ok && data.success && (data.status === 'COMPLETED' || data.status === 'FINALIZED')) {
+          queueRef.current.clear()
+          saveQueueToStorage()
+          onSessionCompleted?.()
+          return true
+        }
+
         if (res.ok && data.success) {
           // Clear successfully synced items from queue
           responses.forEach((r) => {
@@ -206,7 +213,7 @@ export function useOfflineSync({
       if (typeof currentSeconds !== 'number') return
 
       try {
-        await fetch('/api/student/sync', {
+        const res = await fetch('/api/student/sync', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -217,11 +224,13 @@ export function useOfflineSync({
           }),
           keepalive: true,
         })
+        const data = await res.json()
+        if (data.status === 'COMPLETED' || data.status === 'FINALIZED' || data.timedOut) onSessionCompleted?.()
       } catch {
         // Heartbeat error is silent to not interrupt the user experience
       }
     },
-    [sessionId, deviceToken, getElapsedSeconds]
+    [sessionId, deviceToken, getElapsedSeconds, onSessionCompleted]
   )
 
   // Listen to network status & page visibility / pagehide for instant flush

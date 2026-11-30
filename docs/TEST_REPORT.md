@@ -1,4 +1,7 @@
 # Laporan Pengujian Sistem (Test Report & Black Box Matrix)
+
+> **Pembaruan kebutuhan:** Baca [dokumen kebutuhan terbaru](STAKEHOLDER_REQUIREMENTS_UPDATE.md). Ketentuan di sana menggantikan bagian dokumen ini yang masih menyebut dua jenjang lama, role tutor lama, level bersama, atau timer hitung maju.
+
 **Proyek:** Up Speaking Placement Test System  
 **Dokumen Referensi:** `docs/PRD.md`, `docs/TECHNICAL_SPEC.md`, `docs/TASK_BREAKDOWN.md`  
 **Tanggal Pengujian:** 14 Oktober 2026  

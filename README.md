@@ -1,6 +1,7 @@
 # Up Speaking — Placement Test System 🎓
 
-> Sistem Tes Penempatan Daring & Portal Evaluasi Pengajar Berbasis Web untuk Lembaga Kursus Bahasa Inggris **Up Speaking** (Jenjang Elementary & High School).
+Keputusan kebutuhan terbaru (empat jenjang, level per jenjang, gambar soal, dan timer) ada di [Pembaruan Kebutuhan Placement Test](docs/STAKEHOLDER_REQUIREMENTS_UPDATE.md), yang menggantikan bagian spesifikasi lama yang bertentangan.
+> Sistem Tes Penempatan Daring & Portal Evaluasi Pengajar Berbasis Web untuk Lembaga Kursus Bahasa Inggris **Up Speaking** (Jenjang SD, SMP, SMA, dan Umum).
 
 ![Next.js](https://img.shields.io/badge/Next.js-14.2-black?style=for-the-badge&logo=next.js)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.0-blue?style=for-the-badge&logo=typescript)
@@ -76,7 +77,7 @@ up-speaking/
 │   └── types/                # TypeScript Interfaces & Supabase Types
 ├── supabase/                 # Skrip Database & Migrasi
 │   ├── schema.sql            # Skema Tabel Relasional DDL
-│   ├── seed.sql              # Bank Soal Resmi (20 Butir Soal + Kunci)
+│   ├── seed.sql              # Tidak memasukkan data dummy; level diisi melalui migrasi
 │   └── reset_test_data.sql   # Skrip Pembersih Data Uji Coba Pasca Testing
 └── tests/                    # Pengujian Otomatis (Unit Testing)
 ```
@@ -113,8 +114,8 @@ NEXT_PUBLIC_APP_URL="http://localhost:3000"
 ### 4. Menyiapkan Basis Data (Supabase)
 1. Buka **Supabase Dashboard** di proyek Anda.
 2. Masuk ke menu **SQL Editor**.
-3. Jalankan skrip DDL dari file [`supabase/schema.sql`](file:///D:/SeptianoF/Projects/Learning/up-speaking/supabase/schema.sql).
-4. Jalankan seeder bank soal dari file [`supabase/seed.sql`](file:///D:/SeptianoF/Projects/Learning/up-speaking/supabase/seed.sql).
+3. Terapkan migrasi Supabase secara berurutan pada database uji yang benar. Migrasi `20261130010000_four_level_placement_test.sql` menghapus data dummy dan akun tutor, mempertahankan Admin, lalu menyiapkan empat jenjang, level, dan bucket gambar.
+4. `supabase/seed.sql` sengaja tidak membuat data siswa/tutor/soal dummy. Soal resmi akan dimasukkan kemudian; level penempatan sudah diisi oleh migrasi.
 
 ### 5. Menjalankan Server Pengembangan
 ```bash
@@ -140,7 +141,7 @@ Untuk masuk ke portal staf pertama kali:
 Jika teman kelompok atau pihak penguji selesai mencoba sistem dan ingin membersihkan seluruh data coba-coba agar database kembali bersih sebelum digunakan siswa asli:
 1. Buka **Supabase Dashboard → SQL Editor**.
 2. Salin dan jalankan seluruh isi file [`supabase/reset_test_data.sql`](file:///D:/SeptianoF/Projects/Learning/up-speaking/supabase/reset_test_data.sql).
-3. **Hasil:** Seluruh data siswa uji coba terhapus bersih ke `0`, sementara **Bank Soal (20 butir) & Akun Admin tetap aman 100%**.
+3. **Hasil:** Siswa uji dan riwayat tes dibersihkan. Bank soal dan akun staf tetap ada. Setelah migrasi empat jenjang, bank soal awal kosong dan soal resmi dimasukkan terpisah.
 
 ---
 

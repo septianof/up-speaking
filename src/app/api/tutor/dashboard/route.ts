@@ -12,13 +12,12 @@ export async function GET(request: Request) {
     }
 
     const { searchParams } = new URL(request.url)
-    const level = searchParams.get('level') || 'ELEMENTARY'
+    const level = searchParams.get('level') || 'SD'
 
     // SEC-002: Jika bukan Admin, paksa filter jenjang sesuai peran tutor pengampu
     let enforcedLevel = level
     if (auth.profile.role !== 'ADMIN') {
-      enforcedLevel =
-        auth.profile.role === 'TUTOR_ELEMENTARY' ? 'ELEMENTARY' : 'HIGH_SCHOOL'
+      enforcedLevel = auth.profile.role.slice(6)
     }
 
     const supabase = createAdminClient()
@@ -40,7 +39,7 @@ export async function GET(request: Request) {
           started_at,
           submitted_at,
           placement_evaluations (
-            assigned_level,
+            placement_levels ( level_name ),
             finalized_at
           )
         )

@@ -108,6 +108,7 @@ export async function POST(request: Request) {
           questions (
             id,
             question_text,
+            image_url,
             target_level,
             question_options (
               id,
@@ -136,6 +137,7 @@ export async function POST(request: Request) {
       interface RawQuestion {
         id: string
         question_text: string
+        image_url?: string | null
         target_level: string
         question_options?: RawOption[]
       }
@@ -153,6 +155,7 @@ export async function POST(request: Request) {
           id: q.id,
           displayOrder: resp.display_order,
           questionText: q.question_text,
+          imageUrl: q.image_url || null,
           targetLevel: q.target_level,
           selectedOptionId: resp.selected_option_id,
           options: shuffledOptions,
@@ -176,9 +179,11 @@ export async function POST(request: Request) {
       })
 
       const response = NextResponse.json({
+        serverTime: new Date().toISOString(),
         session: {
           id: activeSession.id,
           startedAt: activeSession.started_at,
+          expiresAt: activeSession.expires_at,
           elapsedSeconds: currentElapsed,
           status: activeSession.status,
           currentQuestionIndex: resumeQuestionIndex,
@@ -206,6 +211,7 @@ export async function POST(request: Request) {
       .select(`
         id,
         question_text,
+        image_url,
         target_level,
         question_options (
           id,
@@ -223,6 +229,18 @@ export async function POST(request: Request) {
     }
 
     // 1. Buat record sesi baru
+    const startedAt = new Date()
+    const durationMinutes = Number(process.env.TEST_DURATION_MINUTES || 60)
+    if (!Number.isFinite(durationMinutes) || durationMinutes <= 0) {
+      return NextResponse.json(
+        { error: 'Konfigurasi durasi tes tidak valid' },
+        { status: 500 }
+      )
+    }
+    const expiresAt = new Date(
+      startedAt.getTime() + durationMinutes * 60 * 1000
+    )
+
     const { data: newSession, error: createSessionError } = await supabase
       .from('test_sessions')
       .insert({
@@ -230,6 +248,8 @@ export async function POST(request: Request) {
         device_token: deviceToken,
         status: 'IN_PROGRESS',
         elapsed_seconds: 0,
+        started_at: startedAt.toISOString(),
+        expires_at: expiresAt.toISOString(),
       })
       .select('*')
       .single()
@@ -257,6 +277,7 @@ export async function POST(request: Request) {
       id: string
       displayOrder: number
       questionText: string
+      imageUrl: string | null
       targetLevel: string
       selectedOptionId: string | null
       options: Array<{
@@ -288,6 +309,7 @@ export async function POST(request: Request) {
         id: q.id,
         displayOrder,
         questionText: q.question_text,
+        imageUrl: q.image_url || null,
         targetLevel: q.target_level,
         selectedOptionId: null,
         options: shuffledOptions,
@@ -314,9 +336,11 @@ export async function POST(request: Request) {
     })
 
     const response = NextResponse.json({
+      serverTime: new Date().toISOString(),
       session: {
         id: newSession.id,
         startedAt: newSession.started_at,
+        expiresAt: newSession.expires_at,
         elapsedSeconds: 0,
         status: newSession.status,
         currentQuestionIndex: 0,

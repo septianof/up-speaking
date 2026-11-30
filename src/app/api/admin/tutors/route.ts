@@ -24,7 +24,7 @@ const createTutorSchema = z.object({
   password: z
     .string()
     .min(6, 'Password sementara minimal 6 karakter'),
-  role: z.enum(['TUTOR_ELEMENTARY', 'TUTOR_HIGH_SCHOOL']),
+  role: z.enum(['TUTOR_SD', 'TUTOR_SMP', 'TUTOR_SMA', 'TUTOR_UMUM']),
 })
 
 const updateTutorSchema = z.object({
@@ -45,7 +45,7 @@ const updateTutorSchema = z.object({
     .min(6, 'Password minimal 6 karakter')
     .optional()
     .or(z.literal('')),
-  role: z.enum(['TUTOR_ELEMENTARY', 'TUTOR_HIGH_SCHOOL']),
+  role: z.enum(['TUTOR_SD', 'TUTOR_SMP', 'TUTOR_SMA', 'TUTOR_UMUM']),
 })
 
 export async function GET() {
@@ -70,7 +70,7 @@ export async function GET() {
           id
         )
       `)
-      .in('role', ['TUTOR_ELEMENTARY', 'TUTOR_HIGH_SCHOOL'])
+      .in('role', ['TUTOR_SD', 'TUTOR_SMP', 'TUTOR_SMA', 'TUTOR_UMUM'])
       .order('created_at', { ascending: false })
 
     if (tutorsError) {
@@ -89,7 +89,7 @@ export async function GET() {
         email: t.email,
         role: t.role,
         targetLevel:
-          t.role === 'TUTOR_ELEMENTARY' ? 'ELEMENTARY' : 'HIGH_SCHOOL',
+          t.role.slice(6),
         evaluationCount,
         createdAt: t.created_at,
       }
@@ -195,10 +195,7 @@ export async function POST(request: Request) {
         fullName: newProfile.full_name,
         email: newProfile.email,
         role: newProfile.role,
-        targetLevel:
-          newProfile.role === 'TUTOR_ELEMENTARY'
-            ? 'ELEMENTARY'
-            : 'HIGH_SCHOOL',
+        targetLevel: newProfile.role.slice(6),
         createdAt: newProfile.created_at,
         evaluationCount: 0,
       },
@@ -322,10 +319,7 @@ export async function PUT(request: Request) {
         fullName: updatedProfile.full_name,
         email: updatedProfile.email,
         role: updatedProfile.role,
-        targetLevel:
-          updatedProfile.role === 'TUTOR_ELEMENTARY'
-            ? 'ELEMENTARY'
-            : 'HIGH_SCHOOL',
+        targetLevel: updatedProfile.role.slice(6),
         createdAt: updatedProfile.created_at,
       },
     })

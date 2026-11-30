@@ -24,7 +24,7 @@ export const StudentRegisterModal: React.FC<StudentRegisterModalProps> = ({
   const isEditing = Boolean(initialStudent);
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
-  const [targetLevel, setTargetLevel] = useState<TargetLevel>("ELEMENTARY");
+  const [targetLevel, setTargetLevel] = useState<TargetLevel>("SD");
   const [errors, setErrors] = useState<{ fullName?: string; phone?: string }>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
@@ -37,7 +37,7 @@ export const StudentRegisterModal: React.FC<StudentRegisterModalProps> = ({
     } else {
       setFullName("");
       setPhone("");
-      setTargetLevel("ELEMENTARY");
+      setTargetLevel("SD");
     }
     setErrors({});
     setSuccessMessage(null);
@@ -210,30 +210,9 @@ export const StudentRegisterModal: React.FC<StudentRegisterModalProps> = ({
             <label className="block text-sm font-medium text-text-secondary mb-1.5">
               Jenjang <span className="text-accent-500">*</span>
             </label>
-            <div className="flex gap-2">
-              <button
-                type="button"
-                onClick={() => setTargetLevel("ELEMENTARY")}
-                className={`flex-1 py-2.5 px-4 rounded-xl text-sm font-semibold border transition-all ${
-                  targetLevel === "ELEMENTARY"
-                    ? "border-primary-500 bg-primary-50 text-primary-700"
-                    : "border-surface-border bg-surface-white text-text-muted hover:border-slate-300"
-                }`}
-              >
-                Elementary
-              </button>
-              <button
-                type="button"
-                onClick={() => setTargetLevel("HIGH_SCHOOL")}
-                className={`flex-1 py-2.5 px-4 rounded-xl text-sm font-semibold border transition-all ${
-                  targetLevel === "HIGH_SCHOOL"
-                    ? "border-primary-500 bg-primary-50 text-primary-700"
-                    : "border-surface-border bg-surface-white text-text-muted hover:border-slate-300"
-                }`}
-              >
-                High School
-              </button>
-            </div>
+            <select value={targetLevel} onChange={(e) => setTargetLevel(e.target.value as TargetLevel)} className="w-full rounded-xl border border-surface-border bg-white px-3 py-2.5 text-sm">
+              <option value="SD">SD</option><option value="SMP">SMP</option><option value="SMA">SMA</option><option value="UMUM">Umum</option>
+            </select>
           </div>
 
           {/* Form Actions */}

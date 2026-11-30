@@ -1,0 +1,45 @@
+# Pembaruan Kebutuhan Placement Test
+
+Dokumen ini menjadi sumber terbaru untuk kebutuhan yang menggantikan spesifikasi lama. Dokumen PRD, Technical Spec, UI/UX Design Brief, Task Breakdown, dan Test Report masih memuat rancangan awal di beberapa bagian; bagian yang bertentangan harus dibaca mengikuti keputusan di sini.
+
+## Jenjang dan role
+
+- Target level siswa dan soal: `SD`, `SMP`, `SMA`, `UMUM`.
+- Role staf: `ADMIN`, `TUTOR_SD`, `TUTOR_SMP`, `TUTOR_SMA`, `TUTOR_UMUM`.
+- Tutor hanya dapat melihat dan mengevaluasi siswa pada jenjang yang sama. Pengecekan dilakukan di API server. Evaluasi hanya boleh disimpan tutor; Admin tidak mengevaluasi.
+- Soal tidak dipakai bersama lintas jenjang. Bank soal mengambil seluruh soal aktif jenjang siswa.
+
+## Level penempatan
+
+Level disimpan di `placement_levels` (`id`, `target_level`, `level_name`, `sort_order`) dan dipilih sesuai jenjang siswa. `placement_evaluations.level_id` adalah FK ke tabel tersebut. Level diisi sebagai data awal, tanpa halaman pengelolaan level. Deskripsi level tidak digunakan.
+
+| Jenjang | Level (urut terendah ke tertinggi) |
+| --- | --- |
+| SD | novice, elementary, talented, super, intersection |
+| SMP | beginners, interchange, competent |
+| SMA | Rookie, Movers, Flyers |
+| UMUM | Beginner, Elementary, Intermediate, Upper-Intermediate, Advanced, Proficiency |
+
+## Soal dan gambar
+
+- SD membutuhkan total 40 soal, termasuk 13 soal bergambar. SMP dan SMA masing-masing 30 soal; UMUM 40 soal. Semua pilihan ganda dengan pilihan jawaban berupa teks.
+- `questions.image_url` opsional. Gambar soal disimpan di bucket publik Supabase Storage `question-images`.
+- Unggahan staf dibatasi ke JPG, PNG, WebP dan 2 MB. Gambar hanya dipakai untuk jenjang SD.
+- Soal asli akan dimasukkan kemudian. Data uji lama dikosongkan kecuali akun Admin.
+
+## Waktu dan penyelesaian
+
+- Durasi sementara yang dapat diatur melalui `TEST_DURATION_MINUTES` adalah **60 menit (PLACEHOLDER, belum disetujui stakeholder sebagai durasi final)**.
+- `test_sessions.expires_at` diset ketika sesi dibuat: `started_at + durasi`.
+- Timer UI menghitung mundur; waktu terus berjalan saat siswa meninggalkan halaman.
+- Server memeriksa kedaluwarsa pada penyimpanan jawaban dan pengumpulan. Jawaban sinkronisasi offline diterima sampai `OFFLINE_SYNC_GRACE_SECONDS`, sementara **120 detik adalah usulan sementara**.
+- Setelah waktu dan toleransi lewat, sistem menghitung skor dari jawaban tersimpan; soal kosong dinilai salah; status menjadi `COMPLETED`.
+- Siswa yang kembali melalui verifikasi identitas setelah waktu habis akan menyelesaikan sesi secara lazy saat akses, tanpa job terjadwal, lalu diarahkan ke hasil.
+
+## Reset sesi dan migrasi
+
+Soft reset Admin mempertahankan alur saat ini: sesi lama ditandai `RESET`; sesi baru dibuat saat siswa memulai tes kembali. Migrasi empat jenjang menghapus data dummy terkait siswa/soal/sesi/evaluasi dan akun tutor, serta mempertahankan akun Admin. Migrasi ini bersifat destruktif dan harus diterapkan terlebih dahulu pada database uji yang dipastikan benar.
+
+## Konfigurasi dan tindak lanjut
+
+Salin `TEST_DURATION_MINUTES=60` dan `OFFLINE_SYNC_GRACE_SECONDS=120` dari `.env.example` ke konfigurasi server. Tetapkan durasi final sebelum produksi. Jalankan migrasi hanya setelah identitas database uji dikonfirmasi. Jangan gunakan `supabase/seed.sql` untuk membuat data siswa, tutor, atau soal dummy.

@@ -10,7 +10,7 @@ export const fetchCache = 'force-no-store'
 export const revalidate = 0
 
 const finalizeEvaluationSchema = z.object({
-  assignedLevel: z.enum(['BEGINNER', 'INTERMEDIATE', 'ADVANCED']),
+  levelId: uuidSchema('Level penempatan tidak valid'),
   tutorId: uuidSchema('ID tutor tidak valid').optional(),
   tutorNotes: z.string().optional().nullable(),
 })
@@ -55,7 +55,8 @@ export async function GET(
         placement_evaluations (
           id,
           tutor_id,
-          assigned_level,
+          level_id,
+          placement_levels ( level_name ),
           tutor_notes,
           finalized_at,
           profiles (
@@ -80,14 +81,13 @@ export async function GET(
           | { target_level: string }
           | { target_level: string }[]
       )
-      const allowedLevel =
-        auth.profile.role === 'TUTOR_ELEMENTARY' ? 'ELEMENTARY' : 'HIGH_SCHOOL'
+      const allowedLevel = auth.profile.role.slice(6)
 
       if (studentData?.target_level !== allowedLevel) {
         return NextResponse.json(
           {
             error: `Akses ditolak: Anda hanya berwenang melihat evaluasi siswa jenjang ${
-              allowedLevel === 'ELEMENTARY' ? 'Elementary' : 'High School'
+              allowedLevel
             }.`,
           },
           { status: 403 }
@@ -149,7 +149,8 @@ export async function GET(
     interface PlacementEvalData {
       id: string
       tutor_id: string
-      assigned_level: string
+      level_id: string
+      placement_levels?: { level_name: string } | { level_name: string }[]
       tutor_notes: string | null
       finalized_at: string
       profiles?: {
@@ -222,7 +223,7 @@ export async function GET(
       evaluation: evaluationData
         ? {
             id: evaluationData.id,
-            assignedLevel: evaluationData.assigned_level,
+            assignedLevel: normalizeSingleRelation(evaluationData.placement_levels as { level_name: string } | { level_name: string }[])?.level_name,
             tutorNotes: evaluationData.tutor_notes,
             tutorName: tutorProfile?.full_name || null,
             finalizedAt: evaluationData.finalized_at,
@@ -250,8 +251,7 @@ export async function POST(
     }
 
     if (
-      auth.profile.role !== 'TUTOR_ELEMENTARY' &&
-      auth.profile.role !== 'TUTOR_HIGH_SCHOOL'
+      !auth.profile.role.startsWith('TUTOR_')
     ) {
       return NextResponse.json(
         { error: 'Akses ditolak: hanya tutor yang dapat menyimpan evaluasi siswa.' },
@@ -270,7 +270,7 @@ export async function POST(
       )
     }
 
-    const { assignedLevel, tutorNotes } = parsed.data
+    const { levelId, tutorNotes } = parsed.data
     const tutorId = auth.profile.id
 
     const supabase = createAdminClient()
@@ -294,17 +294,28 @@ export async function POST(
         | { target_level: string }
         | { target_level: string }[]
     )
-    const allowedLevel =
-      auth.profile.role === 'TUTOR_ELEMENTARY' ? 'ELEMENTARY' : 'HIGH_SCHOOL'
+    const allowedLevel = auth.profile.role.slice(6)
 
     if (studentData?.target_level !== allowedLevel) {
       return NextResponse.json(
         {
           error: `Akses ditolak: Anda hanya berwenang mengevaluasi siswa jenjang ${
-            allowedLevel === 'ELEMENTARY' ? 'Elementary' : 'High School'
+            allowedLevel
           }.`,
         },
         { status: 403 }
+      )
+    }
+
+    const { data: selectedPlacementLevel, error: placementLevelError } = await supabase
+      .from('placement_levels')
+      .select('id, target_level')
+      .eq('id', levelId)
+      .single()
+    if (placementLevelError || selectedPlacementLevel?.target_level !== studentData?.target_level) {
+      return NextResponse.json(
+        { error: 'Level penempatan tidak sesuai dengan jenjang siswa.' },
+        { status: 400 }
       )
     }
 
@@ -315,7 +326,7 @@ export async function POST(
         {
           session_id: sessionId,
           tutor_id: tutorId,
-          assigned_level: assignedLevel,
+          level_id: levelId,
           tutor_notes: tutorNotes || null,
           finalized_at: new Date().toISOString(),
         },
@@ -352,7 +363,7 @@ export async function POST(
       evaluation: {
         id: evaluation.id,
         sessionId: evaluation.session_id,
-        assignedLevel: evaluation.assigned_level,
+        levelId: evaluation.level_id,
         finalizedAt: evaluation.finalized_at,
       },
     })

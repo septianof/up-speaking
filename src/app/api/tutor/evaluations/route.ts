@@ -22,8 +22,7 @@ export async function GET(request: Request) {
     // SEC-002: Jika bukan Admin, paksa filter jenjang sesuai peran tutor pengampu
     let enforcedLevel = level
     if (auth.profile.role !== 'ADMIN') {
-      enforcedLevel =
-        auth.profile.role === 'TUTOR_ELEMENTARY' ? 'ELEMENTARY' : 'HIGH_SCHOOL'
+      enforcedLevel = auth.profile.role.slice(6)
     }
 
     const supabase = createAdminClient()
@@ -45,7 +44,8 @@ export async function GET(request: Request) {
           submitted_at,
           placement_evaluations (
             id,
-            assigned_level,
+            level_id,
+            placement_levels ( level_name ),
             tutor_notes,
             finalized_at,
             profiles (
@@ -83,7 +83,8 @@ export async function GET(request: Request) {
 
     interface EvalInfo {
       id: string
-      assigned_level: string
+      level_id: string
+      placement_levels?: { level_name: string } | { level_name: string }[]
       tutor_notes: string | null
       finalized_at: string
       profiles?: TutorProfile
@@ -147,7 +148,7 @@ export async function GET(request: Request) {
         scorePercentage: session?.score_percentage ?? null,
         elapsedSeconds: session?.elapsed_seconds ?? 0,
         submittedAt: session?.submitted_at || session?.started_at || null,
-        assignedLevel: evalData?.assigned_level || null,
+        assignedLevel: normalizeSingleRelation(evalData?.placement_levels as { level_name: string } | { level_name: string }[])?.level_name || null,
         tutorNotes: evalData?.tutor_notes || null,
         tutorName: tutorProfile?.full_name || null,
         finalizedAt: evalData?.finalized_at || null,

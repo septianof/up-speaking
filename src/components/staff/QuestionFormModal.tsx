@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import Image from "next/image";
 import { Plus, Trash2, CheckCircle2, AlertCircle } from "lucide-react";
 import { Modal } from "@/components/ui/Modal";
 import { Button } from "@/components/ui/Button";
@@ -13,6 +14,7 @@ interface QuestionFormModalProps {
   defaultLevel?: TargetLevel;
   initialQuestion?: QuestionItem | null;
   onSuccess?: () => void;
+  endpoint?: string;
 }
 
 interface FormOption {
@@ -25,9 +27,10 @@ const OPTION_LABELS = ["A", "B", "C", "D", "E"];
 export const QuestionFormModal: React.FC<QuestionFormModalProps> = ({
   isOpen,
   onClose,
-  defaultLevel = "ELEMENTARY",
+  defaultLevel = "SD",
   initialQuestion = null,
   onSuccess,
+  endpoint = "/api/admin/questions",
 }) => {
   const isEditing = Boolean(initialQuestion);
   const [targetLevel, setTargetLevel] = useState<TargetLevel>(defaultLevel);
@@ -42,12 +45,15 @@ export const QuestionFormModal: React.FC<QuestionFormModalProps> = ({
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
+  const [imageUrl, setImageUrl] = useState<string | null>(null);
+  const [imageFile, setImageFile] = useState<File | null>(null);
 
   // Sync state saat modal dibuka atau saat initialQuestion berubah
   useEffect(() => {
     if (initialQuestion) {
       setTargetLevel(initialQuestion.targetLevel);
       setQuestionText(initialQuestion.questionText);
+      setImageUrl(initialQuestion.imageUrl || null);
       const mapped = initialQuestion.options.map((opt, idx) => ({
         tempId: opt.id || `opt-${idx + 1}`,
         text: opt.optionText,
@@ -57,6 +63,7 @@ export const QuestionFormModal: React.FC<QuestionFormModalProps> = ({
     } else {
       setTargetLevel(defaultLevel);
       setQuestionText("");
+      setImageUrl(null);
       setOptions([
         { tempId: "opt-1", text: "" },
         { tempId: "opt-2", text: "" },
@@ -66,6 +73,7 @@ export const QuestionFormModal: React.FC<QuestionFormModalProps> = ({
       setCorrectTempId("opt-1");
     }
     setErrorMsg(null);
+    setImageFile(null);
     setSuccessMessage(null);
   }, [initialQuestion, defaultLevel, isOpen]);
 
@@ -128,10 +136,16 @@ export const QuestionFormModal: React.FC<QuestionFormModalProps> = ({
         isCorrect: opt.tempId === correctTempId,
       }));
 
-      const url =
-        isEditing && initialQuestion
-          ? `/api/admin/questions/${initialQuestion.id}`
-          : "/api/admin/questions";
+      let nextImageUrl = imageUrl;
+      if (imageFile) {
+        const upload = new FormData();
+        upload.set("file", imageFile);
+        const uploadRes = await fetch("/api/staff/question-images", { method: "POST", body: upload });
+        const uploadData = await uploadRes.json();
+        if (!uploadRes.ok) { setErrorMsg(uploadData.error || "Gagal mengunggah gambar."); return; }
+        nextImageUrl = uploadData.imageUrl;
+      }
+      const url = isEditing && initialQuestion ? `${endpoint}/${initialQuestion.id}` : endpoint;
       const method = isEditing && initialQuestion ? "PUT" : "POST";
 
       const res = await fetch(url, {
@@ -140,6 +154,7 @@ export const QuestionFormModal: React.FC<QuestionFormModalProps> = ({
         body: JSON.stringify({
           questionText: questionText.trim(),
           targetLevel,
+          imageUrl: nextImageUrl,
           options: payloadOptions,
         }),
       });
@@ -208,30 +223,17 @@ export const QuestionFormModal: React.FC<QuestionFormModalProps> = ({
             <label className="block text-sm font-medium text-text-secondary mb-1.5">
               Jenjang <span className="text-accent-500">*</span>
             </label>
-            <div className="flex gap-2">
-              <button
-                type="button"
-                onClick={() => setTargetLevel("ELEMENTARY")}
-                className={`flex-1 py-2.5 px-4 rounded-xl text-sm font-semibold border transition-all ${
-                  targetLevel === "ELEMENTARY"
-                    ? "border-primary-500 bg-primary-50 text-primary-700"
-                    : "border-surface-border bg-surface-white text-text-muted hover:border-slate-300"
-                }`}
-              >
-                Elementary
-              </button>
-              <button
-                type="button"
-                onClick={() => setTargetLevel("HIGH_SCHOOL")}
-                className={`flex-1 py-2.5 px-4 rounded-xl text-sm font-semibold border transition-all ${
-                  targetLevel === "HIGH_SCHOOL"
-                    ? "border-primary-500 bg-primary-50 text-primary-700"
-                    : "border-surface-border bg-surface-white text-text-muted hover:border-slate-300"
-                }`}
-              >
-                High School
-              </button>
-            </div>
+            <select value={targetLevel} onChange={(e) => { const nextLevel = e.target.value as TargetLevel; setTargetLevel(nextLevel); if (nextLevel !== "SD") setImageFile(null); }} className="w-full rounded-xl border border-surface-border bg-white px-3 py-2.5 text-sm">
+              <option value="SD">SD</option><option value="SMP">SMP</option><option value="SMA">SMA</option><option value="UMUM">Umum</option>
+            </select>
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-text-secondary mb-1.5">Gambar soal (opsional)</label>
+            <input type="file" accept="image/jpeg,image/png,image/webp" disabled={targetLevel !== "SD"} onChange={(e) => setImageFile(e.target.files?.[0] || null)} className="block w-full text-sm disabled:opacity-50" />
+            <p className="mt-1 text-xs text-text-muted">JPG, PNG, atau WebP; maksimal 2 MB. Gambar hanya untuk soal SD.</p>
+            {imageUrl && !imageFile && <Image src={imageUrl} alt="Gambar soal saat ini" width={320} height={180} unoptimized className="mt-2 max-h-32 w-auto rounded-lg" />}
+            {imageUrl && <button type="button" className="mt-2 text-xs text-accent-600" onClick={() => { setImageUrl(null); setImageFile(null); }}>Hapus gambar dari soal</button>}
           </div>
 
           {/* Teks Pertanyaan */}

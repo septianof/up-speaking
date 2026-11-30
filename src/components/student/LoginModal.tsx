@@ -174,6 +174,8 @@ export const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose }) => {
         elapsedSeconds: startData.session.elapsedSeconds || 0,
         deviceToken,
         startedAt: startData.session.startedAt,
+        expiresAt: startData.session.expiresAt,
+        serverTimeOffsetMs: startData.serverTime ? new Date(startData.serverTime).getTime() - Date.now() : 0,
         questions: questionsList,
       };
 

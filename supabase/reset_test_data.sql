@@ -28,6 +28,7 @@ CASCADE;
 --   • Bank Soal Kurikulum (public.questions & public.question_options)
 --   • Akun Administrator & Staf Tutor Resmi (auth.users & public.profiles)
 --
--- JIKA INGIN MENGISI KEMBALI DATA UJI COBA:
--- Jalankan kembali file `supabase/seed.sql` di SQL Editor.
+-- SEED:
+-- `supabase/seed.sql` sengaja tidak mengisi data dummy. Soal asli akan dimasukkan
+-- kemudian melalui proses impor/seed terpisah yang sudah ditinjau.
 -- ==============================================================================

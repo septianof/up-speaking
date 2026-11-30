@@ -29,7 +29,7 @@ interface TutorDashboardResponse {
 
 export default function TutorDashboardPage() {
   const staff = getActiveStaff();
-  const tutorLevel: TargetLevel = staff?.targetLevel || "ELEMENTARY";
+  const tutorLevel: TargetLevel = staff?.targetLevel || "SD";
 
   const [selectedStudent, setSelectedStudent] = useState<StudentRecord | null>(null);
 

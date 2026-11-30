@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
 import { StudentRecord } from "@/lib/mock-data";
 import { getMockQuestions } from "@/lib/mock-questions";
-import { FinalLevel } from "@/types/student";
+import { PlacementLevelName } from "@/types/student";
 
 interface EvaluationModalProps {
   student: StudentRecord | null;
@@ -33,19 +33,14 @@ interface LiveAnswerDetail {
   options: LiveAnswerOption[];
 }
 
-const LEVEL_META: Record<FinalLevel, { name: string }> = {
-  BEGINNER: { name: "Beginner" },
-  INTERMEDIATE: { name: "Intermediate" },
-  ADVANCED: { name: "Advanced" },
-};
-
 export const EvaluationModal: React.FC<EvaluationModalProps> = ({
   student,
   isOpen,
   onClose,
   onSuccess,
 }) => {
-  const [selectedFinalLevel, setSelectedFinalLevel] = useState<FinalLevel>("BEGINNER");
+  const [selectedFinalLevel, setSelectedFinalLevel] = useState("");
+  const [levels, setLevels] = useState<Array<{ id: string; level_name: PlacementLevelName }>>([]);
   const [showAnswerSheet, setShowAnswerSheet] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
@@ -59,7 +54,8 @@ export const EvaluationModal: React.FC<EvaluationModalProps> = ({
 
   useEffect(() => {
     if (student) {
-      setSelectedFinalLevel(student.finalLevel || "BEGINNER");
+      setSelectedFinalLevel("");
+      fetch(`/api/tutor/placement-levels?targetLevel=${student.targetLevel}`).then((res) => res.json()).then((data) => setLevels(data.levels || [])).catch(() => setLevels([]));
       setShowAnswerSheet(false);
       setLiveAnswers(null);
 
@@ -125,6 +121,7 @@ export const EvaluationModal: React.FC<EvaluationModalProps> = ({
   const handleFinalize = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!student) return;
+    if (!selectedFinalLevel) return;
 
     setIsSubmitting(true);
 
@@ -133,7 +130,7 @@ export const EvaluationModal: React.FC<EvaluationModalProps> = ({
         const res = await fetch(`/api/tutor/evaluations/${student.sessionId}`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ assignedLevel: selectedFinalLevel }),
+          body: JSON.stringify({ levelId: selectedFinalLevel }),
         });
 
         const data = await res.json();
@@ -146,12 +143,12 @@ export const EvaluationModal: React.FC<EvaluationModalProps> = ({
 
       setIsSubmitting(false);
       setSuccessMessage(
-        `Hasil tes ${student.fullName} berhasil difinalisasi sebagai level ${LEVEL_META[selectedFinalLevel].name}!`
+        `Hasil tes ${student.fullName} berhasil difinalisasi sebagai level ${levels.find((item) => item.id === selectedFinalLevel)?.level_name || ''}!`
       );
 
       setTimeout(() => {
         setSuccessMessage(null);
-        if (student) onSuccess?.({ ...student, finalLevel: selectedFinalLevel, status: "FINALIZED" });
+        if (student) onSuccess?.({ ...student, finalLevel: levels.find((item) => item.id === selectedFinalLevel)?.level_name, status: "FINALIZED" });
         onClose();
       }, 1200);
     } catch {
@@ -202,7 +199,7 @@ export const EvaluationModal: React.FC<EvaluationModalProps> = ({
             <div>
               <p className="text-xs text-text-muted">Jenjang</p>
               <Badge variant="primary" size="sm" className="mt-0.5">
-                {student.targetLevel === "ELEMENTARY" ? "Elementary" : "High School"}
+                {student.targetLevel}
               </Badge>
             </div>
             <div>
@@ -332,14 +329,14 @@ export const EvaluationModal: React.FC<EvaluationModalProps> = ({
             </label>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              {(["BEGINNER", "INTERMEDIATE", "ADVANCED"] as FinalLevel[]).map((lvl) => {
-                const isSelected = selectedFinalLevel === lvl;
+              {levels.map((item) => {
+                const isSelected = selectedFinalLevel === item.id;
 
                 return (
                   <button
-                    key={lvl}
+                    key={item.id}
                     type="button"
-                    onClick={() => setSelectedFinalLevel(lvl)}
+                    onClick={() => setSelectedFinalLevel(item.id)}
                     className={`p-3 rounded-xl border text-left transition-all flex items-center justify-between ${
                       isSelected
                         ? "border-primary-500 bg-primary-50/70 shadow-xs ring-2 ring-primary-500/20"
@@ -351,7 +348,7 @@ export const EvaluationModal: React.FC<EvaluationModalProps> = ({
                         isSelected ? "text-primary-700" : "text-text-primary"
                       }`}
                     >
-                      {LEVEL_META[lvl].name}
+                      {item.level_name}
                     </span>
                     {isSelected && <Check className="h-4 w-4 text-primary-600 shrink-0" />}
                   </button>

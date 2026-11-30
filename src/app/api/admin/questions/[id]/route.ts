@@ -6,7 +6,8 @@ import { uuidSchema } from '@/lib/validators'
 
 const updateQuestionSchema = z.object({
   questionText: z.string().min(5, 'Teks pertanyaan minimal 5 karakter'),
-  targetLevel: z.enum(['ELEMENTARY', 'HIGH_SCHOOL']),
+  targetLevel: z.enum(['SD', 'SMP', 'SMA', 'UMUM']),
+  imageUrl: z.string().url().nullable().optional(),
   isActive: z.boolean().default(true),
   options: z
     .array(
@@ -29,7 +30,7 @@ export async function PUT(
   { params }: { params: { id: string } }
 ) {
   try {
-    const auth = await verifyStaffAuth(['ADMIN'])
+    const auth = await verifyStaffAuth(['ADMIN', 'TUTOR'])
     if (!auth.isAuthorized) {
       return auth.errorResponse
     }
@@ -45,7 +46,8 @@ export async function PUT(
       )
     }
 
-    const { questionText, targetLevel, isActive, options } = parsed.data
+    const { questionText, targetLevel, isActive, options, imageUrl } = parsed.data
+    if (auth.profile.role !== 'ADMIN' && auth.profile.role.slice(6) !== targetLevel) return NextResponse.json({ error: 'Jenjang soal tidak sesuai dengan akun tutor' }, { status: 403 })
     const supabase = createAdminClient()
 
     // 1. Perbarui tabel questions
@@ -54,6 +56,7 @@ export async function PUT(
       .update({
         question_text: questionText.trim(),
         target_level: targetLevel,
+        image_url: targetLevel === 'SD' ? imageUrl || null : null,
         is_active: isActive,
       })
       .eq('id', questionId)

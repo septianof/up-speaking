@@ -1,8 +1,27 @@
-export type TargetLevel = "ELEMENTARY" | "HIGH_SCHOOL";
+export type TargetLevel = "SD" | "SMP" | "SMA" | "UMUM";
 
 export type SessionStatus = "NOT_STARTED" | "IN_PROGRESS" | "COMPLETED" | "FINALIZED" | "RESET";
 
-export type FinalLevel = "BEGINNER" | "INTERMEDIATE" | "ADVANCED";
+export type PlacementLevelName =
+  | "novice"
+  | "elementary"
+  | "talented"
+  | "super"
+  | "intersection"
+  | "beginners"
+  | "interchange"
+  | "competent"
+  | "Rookie"
+  | "Movers"
+  | "Flyers"
+  | "Beginner"
+  | "Intermediate"
+  | "Upper-Intermediate"
+  | "Advanced"
+  | "Proficiency";
+
+/** @deprecated Prefer PlacementLevelName; names are specific to target level. */
+export type FinalLevel = PlacementLevelName;
 
 export interface QuestionOption {
   id: string;
@@ -20,6 +39,7 @@ export interface ApiQuestion {
   targetLevel: TargetLevel;
   options: ApiOption[];
   correctOptionId: string;
+  imageUrl?: string | null;
 }
 
 export interface QuestionItem {
@@ -29,6 +49,7 @@ export interface QuestionItem {
   options: QuestionOption[];
   correctOptionId?: string;
   displayOrder?: number;
+  imageUrl?: string | null;
 }
 
 export interface StudentSession {
@@ -44,6 +65,8 @@ export interface StudentSession {
   elapsedSeconds: number;
   deviceToken: string;
   startedAt: string;
+  expiresAt?: string;
+  serverTimeOffsetMs?: number;
   completedAt?: string;
   finalLevel?: FinalLevel;
   notes?: string;

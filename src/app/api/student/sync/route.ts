@@ -7,6 +7,7 @@ import {
   verifyStudentToken,
   STUDENT_TOKEN_COOKIE_NAME,
 } from '@/lib/student-token'
+import { finalizeSessionFromStoredResponses, getOfflineGraceSeconds, isPastSessionGrace } from '@/lib/test-session'
 
 const syncSchema = z.object({
   sessionId: uuidSchema('ID sesi tidak valid'),
@@ -58,7 +59,7 @@ export async function POST(request: Request) {
     // 1. Verifikasi status sesi dan kepemilikan token perangkat
     const { data: session, error: sessionError } = await supabase
       .from('test_sessions')
-      .select('id, student_id, device_token, status')
+      .select('id, student_id, device_token, status, expires_at')
       .eq('id', sessionId)
       .single()
 
@@ -83,6 +84,16 @@ export async function POST(request: Request) {
       )
     }
 
+    if (isPastSessionGrace(session.expires_at)) {
+      const completed = await finalizeSessionFromStoredResponses(sessionId)
+      return NextResponse.json({
+        success: true,
+        status: completed?.status || 'COMPLETED',
+        alreadyCompleted: true,
+        syncedCount: 0,
+      })
+    }
+
     // Single active device check
     if (session.device_token !== deviceToken) {
       return NextResponse.json(
@@ -98,6 +109,7 @@ export async function POST(request: Request) {
     // 2. Perbarui jawaban siswa ke database
     let syncedCount = 0
     for (const item of responses) {
+      if (isPastSessionGrace(session.expires_at)) break
       const { error: updateError } = await supabase
         .from('test_responses')
         .update({
@@ -122,9 +134,23 @@ export async function POST(request: Request) {
         .eq('id', sessionId)
     }
 
+    if (isPastSessionGrace(session.expires_at)) {
+      const completed = await finalizeSessionFromStoredResponses(sessionId)
+      return NextResponse.json({
+        success: true,
+        status: completed?.status || 'COMPLETED',
+        syncedCount,
+        timedOut: true,
+      })
+    }
+
+    const withinGraceWindow = Date.now() >= new Date(session.expires_at).getTime()
+
     return NextResponse.json({
       success: true,
       syncedCount,
+      withinGraceWindow,
+      graceSeconds: getOfflineGraceSeconds(),
     })
   } catch (err) {
     console.error('Unexpected error in student sync:', err)

@@ -1,6 +1,7 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
+import Image from "next/image";
 import { motion } from "framer-motion";
 import { QuestionItem } from "@/types/student";
 import { Check } from "lucide-react";
@@ -17,6 +18,8 @@ export const QuestionCard: React.FC<QuestionCardProps> = ({
   onSelectOption,
 }) => {
   const optionLabels = ["A", "B", "C", "D", "E"];
+  const [imageFailed, setImageFailed] = useState(false);
+  useEffect(() => setImageFailed(false), [question.id, question.imageUrl]);
 
   return (
     <motion.div
@@ -31,6 +34,14 @@ export const QuestionCard: React.FC<QuestionCardProps> = ({
       <h2 className="text-lg sm:text-xl md:text-2xl font-bold text-text-primary leading-relaxed mb-7 font-kid">
         {question.questionText}
       </h2>
+
+      {question.imageUrl && (
+        imageFailed ? (
+          <div className="mb-7 rounded-xl border border-surface-border bg-surface-subtle p-4 text-sm text-text-muted">Gambar belum termuat. Periksa koneksi; jawaban yang sudah dipilih tetap tersimpan.</div>
+        ) : (
+          <Image src={question.imageUrl} alt="Ilustrasi soal" width={800} height={450} unoptimized loading="lazy" onError={() => setImageFailed(true)} className="mb-7 max-h-80 w-auto max-w-full rounded-xl object-contain" />
+        )
+      )}
 
       {/* Dynamic Options List */}
       <div className="space-y-3.5">

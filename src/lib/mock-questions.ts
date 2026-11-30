@@ -4,7 +4,7 @@ export const INITIAL_QUESTIONS: QuestionItem[] = [
   {
     id: "q-01",
     questionText: "Choose the correct greeting to say to a friend in the morning:",
-    targetLevel: "ELEMENTARY",
+    targetLevel: "SD",
     correctOptionId: "opt-01-a",
     options: [
       { id: "opt-01-a", optionText: "Good morning!" },
@@ -16,7 +16,7 @@ export const INITIAL_QUESTIONS: QuestionItem[] = [
   {
     id: "q-02",
     questionText: "Sarah is a doctor. She _______ in a central hospital in Jakarta.",
-    targetLevel: "ELEMENTARY",
+    targetLevel: "SD",
     correctOptionId: "opt-02-a",
     options: [
       { id: "opt-02-a", optionText: "works" },
@@ -29,7 +29,7 @@ export const INITIAL_QUESTIONS: QuestionItem[] = [
   {
     id: "q-03",
     questionText: "What is the opposite meaning of the word 'Difficult'?",
-    targetLevel: "ELEMENTARY",
+    targetLevel: "SD",
     correctOptionId: "opt-03-a",
     options: [
       { id: "opt-03-a", optionText: "Easy" },
@@ -40,7 +40,7 @@ export const INITIAL_QUESTIONS: QuestionItem[] = [
   {
     id: "q-04",
     questionText: "They _______ football in the stadium yesterday afternoon.",
-    targetLevel: "ELEMENTARY",
+    targetLevel: "SD",
     correctOptionId: "opt-04-a",
     options: [
       { id: "opt-04-a", optionText: "played" },
@@ -52,7 +52,7 @@ export const INITIAL_QUESTIONS: QuestionItem[] = [
   {
     id: "q-05",
     questionText: "Excuse me, could you please tell me _______ the nearest bank is?",
-    targetLevel: "ELEMENTARY",
+    targetLevel: "SD",
     correctOptionId: "opt-05-a",
     options: [
       { id: "opt-05-a", optionText: "where" },
@@ -64,7 +64,7 @@ export const INITIAL_QUESTIONS: QuestionItem[] = [
   {
     id: "q-06",
     questionText: "I usually have a cup of tea _______ the morning before leaving for school.",
-    targetLevel: "ELEMENTARY",
+    targetLevel: "SD",
     correctOptionId: "opt-06-a",
     options: [
       { id: "opt-06-a", optionText: "in" },
@@ -76,7 +76,7 @@ export const INITIAL_QUESTIONS: QuestionItem[] = [
   {
     id: "q-07",
     questionText: "If it rains heavily tomorrow, we _______ our outdoor camping trip.",
-    targetLevel: "HIGH_SCHOOL",
+    targetLevel: "SMA",
     correctOptionId: "opt-07-a",
     options: [
       { id: "opt-07-a", optionText: "will cancel" },
@@ -88,7 +88,7 @@ export const INITIAL_QUESTIONS: QuestionItem[] = [
   {
     id: "q-08",
     questionText: "The new library building _______ by the governor last month.",
-    targetLevel: "HIGH_SCHOOL",
+    targetLevel: "SMA",
     correctOptionId: "opt-08-a",
     options: [
       { id: "opt-08-a", optionText: "was inaugurated" },
@@ -100,7 +100,7 @@ export const INITIAL_QUESTIONS: QuestionItem[] = [
   {
     id: "q-09",
     questionText: "Despite having little preparation, Michael gave _______ presentation during the conference.",
-    targetLevel: "HIGH_SCHOOL",
+    targetLevel: "SMA",
     correctOptionId: "opt-09-a",
     options: [
       { id: "opt-09-a", optionText: "an impressive" },
@@ -112,7 +112,7 @@ export const INITIAL_QUESTIONS: QuestionItem[] = [
   {
     id: "q-10",
     questionText: "She has been studying English at Up Speaking Centre _______ three months.",
-    targetLevel: "ELEMENTARY",
+    targetLevel: "SD",
     correctOptionId: "opt-10-a",
     options: [
       { id: "opt-10-a", optionText: "for" },
@@ -124,7 +124,7 @@ export const INITIAL_QUESTIONS: QuestionItem[] = [
   {
     id: "q-11",
     questionText: "My younger sister _______ reading story books before going to bed.",
-    targetLevel: "ELEMENTARY",
+    targetLevel: "SD",
     correctOptionId: "opt-11-a",
     options: [
       { id: "opt-11-a", optionText: "likes" },
@@ -136,7 +136,7 @@ export const INITIAL_QUESTIONS: QuestionItem[] = [
   {
     id: "q-12",
     questionText: "Look at the dark clouds in the sky! It _______ rain very soon.",
-    targetLevel: "ELEMENTARY",
+    targetLevel: "SD",
     correctOptionId: "opt-12-a",
     options: [
       { id: "opt-12-a", optionText: "is going to" },
@@ -148,7 +148,7 @@ export const INITIAL_QUESTIONS: QuestionItem[] = [
   {
     id: "q-13",
     questionText: "Excuse me, can you please help me _______ this heavy bag to the classroom?",
-    targetLevel: "ELEMENTARY",
+    targetLevel: "SD",
     correctOptionId: "opt-13-a",
     options: [
       { id: "opt-13-a", optionText: "carry" },
@@ -160,7 +160,7 @@ export const INITIAL_QUESTIONS: QuestionItem[] = [
   {
     id: "q-14",
     questionText: "Had she known about the international conference earlier, she _______ to participate.",
-    targetLevel: "HIGH_SCHOOL",
+    targetLevel: "SMA",
     correctOptionId: "opt-14-a",
     options: [
       { id: "opt-14-a", optionText: "would have registered" },
@@ -172,7 +172,7 @@ export const INITIAL_QUESTIONS: QuestionItem[] = [
   {
     id: "q-15",
     questionText: "Neither the instructor nor the students _______ aware of the sudden schedule alteration.",
-    targetLevel: "HIGH_SCHOOL",
+    targetLevel: "SMA",
     correctOptionId: "opt-15-a",
     options: [
       { id: "opt-15-a", optionText: "were" },
@@ -184,7 +184,7 @@ export const INITIAL_QUESTIONS: QuestionItem[] = [
   {
     id: "q-16",
     questionText: "The administration confirmed that sustainable campus guidelines _______ by next month.",
-    targetLevel: "HIGH_SCHOOL",
+    targetLevel: "SMA",
     correctOptionId: "opt-16-a",
     options: [
       { id: "opt-16-a", optionText: "will have been implemented" },
@@ -196,7 +196,7 @@ export const INITIAL_QUESTIONS: QuestionItem[] = [
   {
     id: "q-17",
     questionText: "The committee conducted a rigorous investigation to ascertain _______ the allegations were grounded in fact.",
-    targetLevel: "HIGH_SCHOOL",
+    targetLevel: "SMA",
     correctOptionId: "opt-17-a",
     options: [
       { id: "opt-17-a", optionText: "whether" },
@@ -208,7 +208,7 @@ export const INITIAL_QUESTIONS: QuestionItem[] = [
   {
     id: "q-18",
     questionText: "By the time the symposium attendees reached the main auditorium, the plenary address _______ already.",
-    targetLevel: "HIGH_SCHOOL",
+    targetLevel: "SMA",
     correctOptionId: "opt-18-a",
     options: [
       { id: "opt-18-a", optionText: "had commenced" },
@@ -220,7 +220,7 @@ export const INITIAL_QUESTIONS: QuestionItem[] = [
   {
     id: "q-19",
     questionText: "Seldom _______ such an articulate orator address a student forum with such clarity.",
-    targetLevel: "HIGH_SCHOOL",
+    targetLevel: "SMA",
     correctOptionId: "opt-19-a",
     options: [
       { id: "opt-19-a", optionText: "have we heard" },
@@ -232,7 +232,7 @@ export const INITIAL_QUESTIONS: QuestionItem[] = [
   {
     id: "q-20",
     questionText: "To convince the panel, candidates are advised to articulate their viewpoints _______ and concisely.",
-    targetLevel: "HIGH_SCHOOL",
+    targetLevel: "SMA",
     correctOptionId: "opt-20-a",
     options: [
       { id: "opt-20-a", optionText: "coherently" },

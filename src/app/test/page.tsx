@@ -151,6 +151,8 @@ export default function TestPage() {
             const updated: StudentSession = {
               ...active,
               questions: data.session.questions,
+              expiresAt: data.session.expiresAt || active.expiresAt,
+              serverTimeOffsetMs: data.serverTime ? new Date(data.serverTime).getTime() - Date.now() : active.serverTimeOffsetMs,
               elapsedSeconds: data.session.elapsedSeconds || active.elapsedSeconds,
               currentQuestionIndex: resumeIdx,
             };
@@ -341,7 +343,7 @@ export default function TestPage() {
                 {session.fullName}
               </span>
               <span className="text-xs px-2 py-0.5 rounded-full bg-sun-100 text-amber-800 font-bold">
-                {session.targetLevel === "ELEMENTARY" ? "Elementary" : "High School"}
+                {session.targetLevel}
               </span>
             </div>
           </div>
@@ -356,6 +358,9 @@ export default function TestPage() {
             <ElapsedTimer
               initialSeconds={session.elapsedSeconds || 0}
               onTick={handleTimerTick}
+              expiresAt={session.expiresAt}
+              serverTimeOffsetMs={session.serverTimeOffsetMs}
+              onExpire={() => { void handleConfirmSubmit(); }}
             />
           </div>
         </div>
@@ -396,7 +401,7 @@ export default function TestPage() {
             </span>
           </div>
           <span className="shrink-0 ml-2 px-2 py-0.5 rounded-full bg-sun-100 text-amber-800 font-bold text-[11px]">
-            {session.targetLevel === "ELEMENTARY" ? "Elementary" : "High School"}
+            {session.targetLevel}
           </span>
         </div>
 

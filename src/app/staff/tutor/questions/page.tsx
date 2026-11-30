@@ -22,7 +22,7 @@ import { fetcher } from "@/lib/fetcher";
 
 export default function TutorQuestionsPage() {
   const staff = getActiveStaff();
-  const tutorLevel: TargetLevel = staff?.targetLevel || "ELEMENTARY";
+  const tutorLevel: TargetLevel = staff?.targetLevel || "SD";
 
   const [searchQuery, setSearchQuery] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
@@ -203,11 +203,11 @@ export default function TutorQuestionsPage() {
                       {questionNum}
                     </span>
                     <span className={`inline-flex items-center text-xs font-medium px-2 py-0.5 rounded border ${
-                      q.targetLevel === "ELEMENTARY"
+                      q.targetLevel === "SD"
                         ? "text-primary-700 bg-primary-50 border-primary-100"
                         : "text-text-secondary bg-surface-subtle border-surface-border"
                     }`}>
-                      {q.targetLevel === "ELEMENTARY" ? "Elementary" : "High School"}
+                      {q.targetLevel}
                     </span>
                     <span className="text-[11px] font-semibold text-text-muted">
                       ({q.options.length} pilihan opsi)

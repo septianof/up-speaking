@@ -12,7 +12,7 @@ CREATE TABLE IF NOT EXISTS public.profiles (
     id UUID PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
     full_name VARCHAR(150) NOT NULL,
     email VARCHAR(150) UNIQUE NOT NULL,
-    role VARCHAR(30) NOT NULL CHECK (role IN ('ADMIN', 'TUTOR_ELEMENTARY', 'TUTOR_HIGH_SCHOOL')),
+    role VARCHAR(30) NOT NULL CHECK (role IN ('ADMIN', 'TUTOR_SD', 'TUTOR_SMP', 'TUTOR_SMA', 'TUTOR_UMUM')),
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
@@ -21,7 +21,7 @@ CREATE TABLE IF NOT EXISTS public.students (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     full_name VARCHAR(150) NOT NULL,
     phone_number VARCHAR(20) NOT NULL,
-    target_level VARCHAR(30) NOT NULL CHECK (target_level IN ('ELEMENTARY', 'HIGH_SCHOOL')),
+    target_level VARCHAR(30) NOT NULL CHECK (target_level IN ('SD', 'SMP', 'SMA', 'UMUM')),
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     CONSTRAINT students_full_name_phone_number_key UNIQUE (full_name, phone_number)
 );
@@ -33,6 +33,7 @@ CREATE TABLE IF NOT EXISTS public.test_sessions (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     student_id UUID NOT NULL REFERENCES public.students(id) ON DELETE CASCADE,
     started_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    expires_at TIMESTAMPTZ NOT NULL,
     submitted_at TIMESTAMPTZ,
     elapsed_seconds INTEGER NOT NULL DEFAULT 0,
     score_percentage NUMERIC(5,2) NOT NULL DEFAULT 0.00,
@@ -46,14 +47,25 @@ CREATE INDEX IF NOT EXISTS idx_test_sessions_student_status ON public.test_sessi
 -- 5. Tabel Questions (Bank Soal Pilihan Ganda)
 CREATE TABLE IF NOT EXISTS public.questions (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-    target_level VARCHAR(30) NOT NULL CHECK (target_level IN ('ELEMENTARY', 'HIGH_SCHOOL')),
+    target_level VARCHAR(30) NOT NULL CHECK (target_level IN ('SD', 'SMP', 'SMA', 'UMUM')),
     question_text TEXT NOT NULL,
+    image_url TEXT,
     is_active BOOLEAN NOT NULL DEFAULT TRUE,
     created_by UUID REFERENCES public.profiles(id) ON DELETE SET NULL,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
 CREATE INDEX IF NOT EXISTS idx_questions_level_active ON public.questions(target_level, is_active);
+
+-- 5a. Tabel level penempatan yang berbeda per jenjang (diisi melalui seed)
+CREATE TABLE IF NOT EXISTS public.placement_levels (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    target_level VARCHAR(30) NOT NULL CHECK (target_level IN ('SD', 'SMP', 'SMA', 'UMUM')),
+    level_name VARCHAR(80) NOT NULL,
+    sort_order INTEGER NOT NULL,
+    CONSTRAINT uq_placement_levels_target_name UNIQUE (target_level, level_name),
+    CONSTRAINT uq_placement_levels_target_order UNIQUE (target_level, sort_order)
+);
 
 -- 6. Tabel Question Options (Opsi Jawaban Dinamis 2 - 5 baris)
 CREATE TABLE IF NOT EXISTS public.question_options (
@@ -84,7 +96,7 @@ CREATE TABLE IF NOT EXISTS public.placement_evaluations (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     session_id UUID UNIQUE NOT NULL REFERENCES public.test_sessions(id) ON DELETE CASCADE,
     tutor_id UUID NOT NULL REFERENCES public.profiles(id) ON DELETE RESTRICT,
-    assigned_level VARCHAR(30) NOT NULL CHECK (assigned_level IN ('BEGINNER', 'INTERMEDIATE', 'ADVANCED')),
+    level_id UUID NOT NULL REFERENCES public.placement_levels(id) ON DELETE RESTRICT,
     tutor_notes TEXT,
     finalized_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
@@ -104,6 +116,7 @@ ALTER TABLE public.questions ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.question_options ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.test_responses ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.placement_evaluations ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.placement_levels ENABLE ROW LEVEL SECURITY;
 
 -- Kebijakan profil: Staf terautentikasi dapat melihat profil mereka sendiri
 CREATE POLICY "Staff can view own profile"

@@ -1,5 +1,6 @@
 # Task Breakdown
 
+> **Pembaruan kebutuhan:** Baca [dokumen kebutuhan terbaru](STAKEHOLDER_REQUIREMENTS_UPDATE.md). Ketentuan di sana menggantikan bagian dokumen ini yang masih menyebut dua jenjang lama, role tutor lama, level bersama, atau timer hitung maju.
 ## 1. Project and Artifact Context
 - **Project Title:** Rancang Bangun Sistem Informasi Tes Penempatan Berbasis Web Menggunakan Algoritma Fisher-Yates Shuffle (Studi Kasus: Up Speaking Learning Centre)
 - **Product Name:** Up Speaking Placement Test System
