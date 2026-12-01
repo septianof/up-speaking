@@ -168,6 +168,20 @@ export async function DELETE(
     const questionId = params.id
     const supabase = createAdminClient()
 
+    const { data: question, error: questionError } = await supabase
+      .from('questions')
+      .select('image_url')
+      .eq('id', questionId)
+      .maybeSingle()
+
+    if (questionError) {
+      console.error('Error fetching question before delete:', questionError)
+      return NextResponse.json(
+        { error: 'Gagal memeriksa gambar soal sebelum dihapus' },
+        { status: 500 }
+      )
+    }
+
     const { count: responseCount, error: responseCheckError } = await supabase
       .from('test_responses')
       .select('id', { count: 'exact', head: true })
@@ -201,9 +215,19 @@ export async function DELETE(
       )
     }
 
+    let warning: string | undefined
+    if (question?.image_url) {
+      const imageCleanupError = await deleteQuestionImage(supabase, question.image_url)
+      if (imageCleanupError) {
+        console.error('Error cleaning up deleted question image:', imageCleanupError)
+        warning = 'Soal sudah dihapus, tetapi gambar gagal dihapus dari storage.'
+      }
+    }
+
     return NextResponse.json({
       success: true,
       message: 'Soal berhasil dihapus',
+      ...(warning ? { warning } : {}),
     })
   } catch (err) {
     console.error('Unexpected error in question DELETE:', err)

@@ -81,12 +81,13 @@ export default function AdminQuestionsPage() {
       const res = await fetch(`/api/admin/questions/${deleteTarget.id}`, {
         method: "DELETE",
       });
+      const data = await res.json();
       if (res.ok) {
         setDeleteTarget(null);
         setDeleteError(null);
         mutate();
+        if (data.warning) alert(data.warning);
       } else {
-        const data = await res.json();
         if (res.status === 409) {
           setDeleteError(data.error || "soal sudah pernah dikerjakan, gunakan Nonaktifkan.");
           return;
