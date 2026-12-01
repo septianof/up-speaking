@@ -55,7 +55,7 @@ ALTER TABLE public.test_sessions
   ALTER COLUMN expires_at SET NOT NULL;
 
 CREATE TABLE public.placement_levels (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   target_level VARCHAR(30) NOT NULL
     CHECK (target_level IN ('SD', 'SMP', 'SMA', 'UMUM')),
   level_name VARCHAR(80) NOT NULL,
