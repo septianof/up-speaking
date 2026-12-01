@@ -12,6 +12,7 @@ interface QuestionFormModalProps {
   isOpen: boolean;
   onClose: () => void;
   defaultLevel?: TargetLevel;
+  showTargetLevelSelector?: boolean;
   initialQuestion?: QuestionItem | null;
   onSuccess?: () => void;
   endpoint?: string;
@@ -28,6 +29,7 @@ export const QuestionFormModal: React.FC<QuestionFormModalProps> = ({
   isOpen,
   onClose,
   defaultLevel = "SD",
+  showTargetLevelSelector = true,
   initialQuestion = null,
   onSuccess,
   endpoint = "/api/admin/questions",
@@ -64,7 +66,7 @@ export const QuestionFormModal: React.FC<QuestionFormModalProps> = ({
   // Sync state saat modal dibuka atau saat initialQuestion berubah
   useEffect(() => {
     if (initialQuestion) {
-      setTargetLevel(initialQuestion.targetLevel);
+      setTargetLevel(showTargetLevelSelector ? initialQuestion.targetLevel : defaultLevel);
       setQuestionText(initialQuestion.questionText);
       setImageUrl(initialQuestion.imageUrl || null);
       const mapped = initialQuestion.options.map((opt, idx) => ({
@@ -88,7 +90,7 @@ export const QuestionFormModal: React.FC<QuestionFormModalProps> = ({
     setErrorMsg(null);
     setImageFile(null);
     setSuccessMessage(null);
-  }, [initialQuestion, defaultLevel, isOpen]);
+  }, [initialQuestion, defaultLevel, isOpen, showTargetLevelSelector]);
 
   // Tambah opsi jawaban (max 5)
   const handleAddOption = () => {
@@ -238,14 +240,23 @@ export const QuestionFormModal: React.FC<QuestionFormModalProps> = ({
           )}
 
           {/* Jenjang Soal */}
-          <div>
-            <label className="block text-sm font-medium text-text-secondary mb-1.5">
-              Jenjang <span className="text-accent-500">*</span>
-            </label>
-            <select value={targetLevel} onChange={(e) => setTargetLevel(e.target.value as TargetLevel)} className="w-full rounded-xl border border-surface-border bg-white px-3 py-2.5 text-sm">
-              <option value="SD">SD</option><option value="SMP">SMP</option><option value="SMA">SMA</option><option value="UMUM">Umum</option>
-            </select>
-          </div>
+          {showTargetLevelSelector ? (
+            <div>
+              <label className="block text-sm font-medium text-text-secondary mb-1.5">
+                Jenjang <span className="text-accent-500">*</span>
+              </label>
+              <select value={targetLevel} onChange={(e) => setTargetLevel(e.target.value as TargetLevel)} className="w-full rounded-xl border border-surface-border bg-white px-3 py-2.5 text-sm">
+                <option value="SD">SD</option><option value="SMP">SMP</option><option value="SMA">SMA</option><option value="UMUM">Umum</option>
+              </select>
+            </div>
+          ) : (
+            <div>
+              <label className="block text-sm font-medium text-text-secondary mb-1.5">Jenjang</label>
+              <span className="inline-flex rounded-lg border border-surface-border bg-surface-subtle px-3 py-2 text-sm font-medium text-text-primary">
+                {defaultLevel}
+              </span>
+            </div>
+          )}
 
           <div>
             <label className="block text-sm font-medium text-text-secondary mb-1.5">Gambar soal (opsional)</label>

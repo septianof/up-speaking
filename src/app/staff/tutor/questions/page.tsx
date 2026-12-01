@@ -299,6 +299,7 @@ export default function TutorQuestionsPage() {
           setEditTarget(null);
         }}
         defaultLevel={tutorLevel}
+        showTargetLevelSelector={false}
         onSuccess={() => mutate()}
       />
 
