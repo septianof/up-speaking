@@ -115,7 +115,7 @@ NEXT_PUBLIC_APP_URL="http://localhost:3000"
 1. Buka **Supabase Dashboard** di proyek Anda.
 2. Masuk ke menu **SQL Editor**.
 3. Terapkan migrasi Supabase secara berurutan pada database uji yang benar. Migrasi `20261130010000_four_level_placement_test.sql` menghapus data dummy dan akun tutor, mempertahankan Admin, lalu menyiapkan empat jenjang, level, dan bucket gambar.
-4. `supabase/seed.sql` sengaja tidak membuat data siswa/tutor/soal dummy. Soal resmi akan dimasukkan kemudian; level penempatan sudah diisi oleh migrasi.
+4. `supabase/seed.sql` tidak membuat data operasional. Untuk mengisi atau memulihkan 140 soal baseline dan 13 gambar, ikuti [panduan reset dan impor dataset](docs/DATASET_IMPORT.md).
 
 ### 5. Menjalankan Server Pengembangan
 ```bash
@@ -136,12 +136,9 @@ Untuk masuk ke portal staf pertama kali:
 
 ---
 
-## 🧹 Cara Reset Data Dummy Setelah Sesi Uji Coba
+## 🧹 Reset Database Uji ke Baseline
 
-Jika teman kelompok atau pihak penguji selesai mencoba sistem dan ingin membersihkan seluruh data coba-coba agar database kembali bersih sebelum digunakan siswa asli:
-1. Buka **Supabase Dashboard → SQL Editor**.
-2. Salin dan jalankan seluruh isi file [`supabase/reset_test_data.sql`](file:///D:/SeptianoF/Projects/Learning/up-speaking/supabase/reset_test_data.sql).
-3. **Hasil:** Siswa uji dan riwayat tes dibersihkan. Bank soal dan akun staf tetap ada. Setelah migrasi empat jenjang, bank soal awal kosong dan soal resmi dimasukkan terpisah.
+Gunakan [panduan reset dan impor dataset](docs/DATASET_IMPORT.md) untuk mengembalikan database uji ke baseline. Proses ini menghapus data QA siswa/tutor/tes, mempertahankan satu akun Admin dan level penempatan, lalu mengisi kembali 140 soal serta 13 gambar.
 
 ---
 
