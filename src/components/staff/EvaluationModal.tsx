@@ -55,7 +55,21 @@ export const EvaluationModal: React.FC<EvaluationModalProps> = ({
   useEffect(() => {
     if (student) {
       setSelectedFinalLevel("");
-      fetch(`/api/tutor/placement-levels?targetLevel=${student.targetLevel}`).then((res) => res.json()).then((data) => setLevels(data.levels || [])).catch(() => setLevels([]));
+      fetch(`/api/tutor/placement-levels?targetLevel=${student.targetLevel}`)
+        .then((res) => res.json())
+        .then((data) => {
+          const availableLevels = data.levels || [];
+          setLevels(availableLevels);
+          const existingLevel = availableLevels.find(
+            (level: { id: string; level_name: PlacementLevelName }) =>
+              level.level_name === student.finalLevel
+          );
+          setSelectedFinalLevel(existingLevel?.id || "");
+        })
+        .catch(() => {
+          setLevels([]);
+          setSelectedFinalLevel("");
+        });
       setShowAnswerSheet(false);
       setLiveAnswers(null);
 
