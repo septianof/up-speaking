@@ -10,9 +10,6 @@ const ALLOWED_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp'])
 export async function POST(request: Request) {
   const auth = await verifyStaffAuth(['ADMIN', 'TUTOR'])
   if (!auth.isAuthorized) return auth.errorResponse
-  if (auth.profile.role !== 'ADMIN' && auth.profile.role !== 'TUTOR_SD') {
-    return NextResponse.json({ error: 'Unggah gambar hanya tersedia untuk soal SD' }, { status: 403 })
-  }
   const formData = await request.formData()
   const file = formData.get('file')
   if (!(file instanceof File)) return NextResponse.json({ error: 'Pilih file gambar terlebih dahulu' }, { status: 400 })

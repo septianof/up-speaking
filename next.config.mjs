@@ -1,4 +1,12 @@
 /** @type {import('next').NextConfig} */
+const supabaseImageOrigin = (() => {
+  try {
+    return new URL(process.env.NEXT_PUBLIC_SUPABASE_URL || '').origin
+  } catch {
+    return ''
+  }
+})()
+
 const nextConfig = {
   poweredByHeader: false,
   images: {
@@ -44,7 +52,7 @@ const nextConfig = {
               "default-src 'self'",
               "script-src 'self' 'unsafe-eval' 'unsafe-inline'",
               "style-src 'self' 'unsafe-inline'",
-              "img-src 'self' data: blob:",
+              `img-src 'self' data: blob: ${supabaseImageOrigin}`,
               "font-src 'self'",
               "connect-src 'self' https://*.supabase.co wss://*.supabase.co",
               "frame-ancestors 'none'",

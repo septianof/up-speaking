@@ -44,6 +44,7 @@ export default function TutorQuestionsPage() {
       id: q.id,
       questionText: q.questionText,
       targetLevel: q.targetLevel,
+      imageUrl: q.imageUrl || null,
       options: (q.options || []).map((o: ApiOption) => ({
         id: o.id,
         optionText: o.optionText,

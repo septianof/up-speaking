@@ -3,6 +3,7 @@ import { z } from 'zod'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { verifyStaffAuth } from '@/lib/supabase/auth-guard'
 import { uuidSchema } from '@/lib/validators'
+import { deleteQuestionImage } from '@/lib/question-image-storage'
 
 const updateQuestionSchema = z.object({
   questionText: z.string().min(5, 'Teks pertanyaan minimal 5 karakter'),
@@ -50,19 +51,40 @@ export async function PUT(
     if (auth.profile.role !== 'ADMIN' && auth.profile.role.slice(6) !== targetLevel) return NextResponse.json({ error: 'Jenjang soal tidak sesuai dengan akun tutor' }, { status: 403 })
     const supabase = createAdminClient()
 
+    const { data: existingQuestion, error: existingQuestionError } = await supabase
+      .from('questions')
+      .select('image_url')
+      .eq('id', questionId)
+      .maybeSingle()
+
+    if (existingQuestionError || !existingQuestion) {
+      console.error('Error fetching question before update:', existingQuestionError)
+      return NextResponse.json(
+        { error: existingQuestionError ? 'Gagal memeriksa gambar soal saat ini' : 'Butir soal tidak ditemukan' },
+        { status: existingQuestionError ? 500 : 404 }
+      )
+    }
+
+    const previousImageUrl = existingQuestion.image_url
+    const nextImageUrl = imageUrl || null
+
     // 1. Perbarui tabel questions
     const { error: updateError } = await supabase
       .from('questions')
       .update({
         question_text: questionText.trim(),
         target_level: targetLevel,
-        image_url: targetLevel === 'SD' ? imageUrl || null : null,
+        image_url: imageUrl || null,
         is_active: isActive,
       })
       .eq('id', questionId)
 
     if (updateError) {
       console.error('Error updating question:', updateError)
+      if (nextImageUrl && nextImageUrl !== previousImageUrl) {
+        const imageCleanupError = await deleteQuestionImage(supabase, nextImageUrl)
+        if (imageCleanupError) console.error('Error cleaning up unused replacement image:', imageCleanupError)
+      }
       return NextResponse.json(
         { error: 'Gagal memperbarui butir soal' },
         { status: 500 }
@@ -89,14 +111,28 @@ export async function PUT(
 
     if (optError) {
       console.error('Error re-inserting question options:', optError)
+      if (previousImageUrl && previousImageUrl !== nextImageUrl) {
+        const imageCleanupError = await deleteQuestionImage(supabase, previousImageUrl)
+        if (imageCleanupError) console.error('Error cleaning up replaced question image:', imageCleanupError)
+      }
       return NextResponse.json(
         { error: 'Gagal memperbarui opsi jawaban' },
         { status: 500 }
       )
     }
 
+    let warning: string | undefined
+    if (previousImageUrl && previousImageUrl !== nextImageUrl) {
+      const imageCleanupError = await deleteQuestionImage(supabase, previousImageUrl)
+      if (imageCleanupError) {
+        console.error('Error cleaning up replaced question image:', imageCleanupError)
+        warning = 'Soal tersimpan, tetapi gambar lama gagal dihapus dari storage.'
+      }
+    }
+
     return NextResponse.json({
       success: true,
+      ...(warning ? { warning } : {}),
       question: {
         id: questionId,
         questionText,

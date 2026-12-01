@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import { Plus, Trash2, CheckCircle2, AlertCircle } from "lucide-react";
 import { Modal } from "@/components/ui/Modal";
@@ -47,6 +47,19 @@ export const QuestionFormModal: React.FC<QuestionFormModalProps> = ({
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [imageUrl, setImageUrl] = useState<string | null>(null);
   const [imageFile, setImageFile] = useState<File | null>(null);
+  const [imagePreviewUrl, setImagePreviewUrl] = useState<string | null>(null);
+  const imageInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (!imageFile) {
+      setImagePreviewUrl(null);
+      return;
+    }
+
+    const previewUrl = URL.createObjectURL(imageFile);
+    setImagePreviewUrl(previewUrl);
+    return () => URL.revokeObjectURL(previewUrl);
+  }, [imageFile]);
 
   // Sync state saat modal dibuka atau saat initialQuestion berubah
   useEffect(() => {
@@ -101,6 +114,12 @@ export const QuestionFormModal: React.FC<QuestionFormModalProps> = ({
       prev.map((opt, idx) => (idx === index ? { ...opt, text } : opt))
     );
     if (errorMsg) setErrorMsg(null);
+  };
+
+  const handleRemoveImage = () => {
+    setImageUrl(null);
+    setImageFile(null);
+    if (imageInputRef.current) imageInputRef.current.value = "";
   };
 
   const validate = (): boolean => {
@@ -167,16 +186,16 @@ export const QuestionFormModal: React.FC<QuestionFormModalProps> = ({
       }
 
       setSuccessMessage(
-        isEditing
+        data.warning || (isEditing
           ? "Perubahan butir soal berhasil disimpan!"
-          : "Butir soal baru berhasil disimpan ke Bank Soal!"
+          : "Butir soal baru berhasil disimpan ke Bank Soal!")
       );
 
       setTimeout(() => {
         setSuccessMessage(null);
         onSuccess?.();
         onClose();
-      }, 1000);
+      }, data.warning ? 3500 : 1000);
     } catch {
       setErrorMsg("Terjadi kendala jaringan saat menyimpan soal.");
     } finally {
@@ -223,17 +242,17 @@ export const QuestionFormModal: React.FC<QuestionFormModalProps> = ({
             <label className="block text-sm font-medium text-text-secondary mb-1.5">
               Jenjang <span className="text-accent-500">*</span>
             </label>
-            <select value={targetLevel} onChange={(e) => { const nextLevel = e.target.value as TargetLevel; setTargetLevel(nextLevel); if (nextLevel !== "SD") setImageFile(null); }} className="w-full rounded-xl border border-surface-border bg-white px-3 py-2.5 text-sm">
+            <select value={targetLevel} onChange={(e) => setTargetLevel(e.target.value as TargetLevel)} className="w-full rounded-xl border border-surface-border bg-white px-3 py-2.5 text-sm">
               <option value="SD">SD</option><option value="SMP">SMP</option><option value="SMA">SMA</option><option value="UMUM">Umum</option>
             </select>
           </div>
 
           <div>
             <label className="block text-sm font-medium text-text-secondary mb-1.5">Gambar soal (opsional)</label>
-            <input type="file" accept="image/jpeg,image/png,image/webp" disabled={targetLevel !== "SD"} onChange={(e) => setImageFile(e.target.files?.[0] || null)} className="block w-full text-sm disabled:opacity-50" />
-            <p className="mt-1 text-xs text-text-muted">JPG, PNG, atau WebP; maksimal 2 MB. Gambar hanya untuk soal SD.</p>
-            {imageUrl && !imageFile && <Image src={imageUrl} alt="Gambar soal saat ini" width={320} height={180} unoptimized className="mt-2 max-h-32 w-auto rounded-lg" />}
-            {imageUrl && <button type="button" className="mt-2 text-xs text-accent-600" onClick={() => { setImageUrl(null); setImageFile(null); }}>Hapus gambar dari soal</button>}
+            <input ref={imageInputRef} type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => setImageFile(e.target.files?.[0] || null)} className="block w-full text-sm" />
+            <p className="mt-1 text-xs text-text-muted">JPG, PNG, atau WebP; maksimal 2 MB.</p>
+            {(imagePreviewUrl || imageUrl) && <Image src={imagePreviewUrl || imageUrl!} alt="Pratinjau gambar soal" width={320} height={180} unoptimized className="mt-2 max-h-32 w-auto rounded-lg" />}
+            {(imageUrl || imageFile) && <button type="button" className="mt-2 text-xs text-accent-600" onClick={handleRemoveImage}>Hapus gambar dari soal</button>}
           </div>
 
           {/* Teks Pertanyaan */}

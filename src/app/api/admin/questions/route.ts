@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { z } from 'zod'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { verifyStaffAuth } from '@/lib/supabase/auth-guard'
+import { deleteQuestionImage } from '@/lib/question-image-storage'
 
 export const dynamic = 'force-dynamic'
 
@@ -142,7 +143,7 @@ export async function POST(request: Request) {
       .insert({
         question_text: questionText.trim(),
         target_level: targetLevel,
-        image_url: targetLevel === 'SD' ? imageUrl || null : null,
+        image_url: imageUrl || null,
         is_active: isActive,
       })
       .select('*')
@@ -150,6 +151,8 @@ export async function POST(request: Request) {
 
     if (qError || !newQuestion) {
       console.error('Error creating question:', qError)
+      const imageCleanupError = await deleteQuestionImage(supabase, imageUrl)
+      if (imageCleanupError) console.error('Error cleaning up unused question image:', imageCleanupError)
       return NextResponse.json(
         { error: 'Gagal menambahkan soal ke database' },
         { status: 500 }
@@ -172,6 +175,8 @@ export async function POST(request: Request) {
     if (optError) {
       console.error('Error inserting question options:', optError)
       await supabase.from('questions').delete().eq('id', newQuestion.id)
+      const imageCleanupError = await deleteQuestionImage(supabase, imageUrl)
+      if (imageCleanupError) console.error('Error cleaning up unused question image:', imageCleanupError)
       return NextResponse.json(
         { error: 'Gagal menambahkan opsi jawaban' },
         { status: 500 }

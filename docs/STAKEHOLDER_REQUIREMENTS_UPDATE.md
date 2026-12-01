@@ -23,8 +23,8 @@ Level disimpan di `placement_levels` (`id`, `target_level`, `level_name`, `sort_
 ## Soal dan gambar
 
 - SD membutuhkan total 40 soal, termasuk 13 soal bergambar. SMP dan SMA masing-masing 30 soal; UMUM 40 soal. Semua pilihan ganda dengan pilihan jawaban berupa teks.
-- `questions.image_url` opsional. Gambar soal disimpan di bucket publik Supabase Storage `question-images`.
-- Unggahan staf dibatasi ke JPG, PNG, WebP dan 2 MB. Gambar hanya dipakai untuk jenjang SD.
+- `questions.image_url` opsional untuk semua jenjang. Gambar soal disimpan di bucket publik Supabase Storage `question-images`.
+- Admin dan tutor semua jenjang dapat mengunggah gambar berformat JPG, PNG, atau WebP dengan ukuran maksimal 2 MB. Dataset awal saat ini hanya memiliki 13 soal bergambar untuk SD.
 - Soal asli akan dimasukkan kemudian. Data uji lama dikosongkan kecuali akun Admin.
 
 ## Waktu dan penyelesaian
