@@ -23,16 +23,16 @@ Keputusan kebutuhan terbaru (empat jenjang, level per jenjang, gambar soal, dan 
 - **Akses Cepat Tanpa Password:** Siswa masuk cukup menggunakan **Nama Lengkap** dan **Nomor WhatsApp** yang telah didaftarkan lembaga.
 - **Pengacakan Deterministik (Fisher-Yates Shuffling):** Seluruh butir soal aktif dan opsi jawaban diacak secara adil per sesi siswa, mencegah potensi kecurangan antar-peserta.
 - **Offline-Tolerant Engine (`useOfflineSync`):** Jawaban otomatis tersimpan instan ke `localStorage` saat koneksi terputus dan otomatis disinkronkan (*auto-sync*) ke database saat internet pulih.
-- **Elapsed Timer (Count-Up):** Timer berjalan hitung maju berbasis waktu server — bebas stres tanpa penghitung mundur (*no countdown kick*) yang mematikan tes secara mendadak.
+- **Timer Tes:** Timer hitung mundur berdasarkan waktu kedaluwarsa sesi di server. Waktu tetap berjalan saat siswa meninggalkan halaman; setelah batas waktu, sistem menyelesaikan tes otomatis.
 - **Device Takeover Guard:** Validasi token perangkat aktif mencegah pengerjaan ganda di dua gawai secara bersamaan.
 - **Desain Ramah Anak:** Tipografi bulat (`Nunito`), palet warna ceria (Sky Blue, Sun Yellow, Mint Green), navigasi palet soal visual, dan konfirmasi submit yang komunikatif.
 
 ### 👨‍🏫 2. Portal Staf & Pengajar (Staff & Tutor Management)
 - **Smart Redirect (`/staff`):** Akses cepat yang otomatis mengarahkan staf ke halaman login atau dashboard spesifik sesuai peran (*Admin* vs *Tutor*).
 - **Dashboard Admin:** Pemantauan metrik peserta secara real-time, pendaftaran siswa baru, manajemen akun tutor, dan penelusuran aktivitas sesi.
-- **Dashboard Tutor Berdasarkan Jenjang:** Pemisahan akses ketat (*Role-Based Access Control*) antara Tutor Elementary dan High School.
+- **Dashboard Tutor Berdasarkan Jenjang:** Akses server dibatasi sesuai jenjang akun tutor: SD, SMP, SMA, atau UMUM.
 - **Bank Soal Dinamis:** Pengelolaan butir soal interaktif dengan opsi jawaban fleksibel (2 hingga 5 opsi) dan penetapan kunci jawaban instan.
-- **Lembar Penilaian & Evaluasi Terpadu:** Tutor dapat memeriksa lembar jawaban siswa secara mendalam, mencocokkan acuan skor lembaga, dan menetapkan level final (*Beginner*, *Intermediate*, *Advanced*) disertai catatan pembinaan.
+- **Lembar Penilaian & Evaluasi Terpadu:** Tutor meninjau skor dan lembar jawaban, lalu memilih level final dari daftar level jenjang siswa.
 - **Ekspor Dokumen Resmi:** Cetak laporan rekapitulasi penempatan ke dalam format **Excel (`.xlsx`)** dan dokumen cetak **PDF (`.pdf`)** berstandar resmi lembaga.
 - **Soft Reset Sesi (Audit Trail):** Admin dapat mereset sesi siswa yang terkendala teknis dengan tetap menjaga arsip riwayat pengerjaan sebelumnya.
 
@@ -76,9 +76,8 @@ up-speaking/
 │   ├── lib/                  # Utilitas (Supabase Client, Shuffling, Ekspor)
 │   └── types/                # TypeScript Interfaces & Supabase Types
 ├── supabase/                 # Skrip Database & Migrasi
-│   ├── schema.sql            # Skema Tabel Relasional DDL
-│   ├── seed.sql              # Tidak memasukkan data dummy; level diisi melalui migrasi
-│   └── reset_test_data.sql   # Skrip Pembersih Data Uji Coba Pasca Testing
+│   ├── migrations/           # Migrasi skema Supabase
+│   └── seed.sql              # Tidak membuat data operasional
 └── tests/                    # Pengujian Otomatis (Unit Testing)
 ```
 

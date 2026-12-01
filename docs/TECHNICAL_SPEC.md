@@ -1,6 +1,13 @@
 # Technical Specification
 
-> **Pembaruan kebutuhan:** Baca [dokumen kebutuhan terbaru](STAKEHOLDER_REQUIREMENTS_UPDATE.md). Ketentuan di sana menggantikan bagian dokumen ini yang masih menyebut dua jenjang lama, role tutor lama, level bersama, atau timer hitung maju.
+> **Status:** Bagian ini mencatat arsitektur awal. Untuk kontrak sistem saat ini, ikuti ringkasan implementasi di bawah dan [keputusan stakeholder terbaru](STAKEHOLDER_REQUIREMENTS_UPDATE.md). Migrasi di `supabase/migrations` dan tipe di `src/types/database.types.ts` adalah rujukan skema aktual.
+
+### Ringkasan Implementasi Saat Ini (1 Desember 2026)
+- Jenjang siswa dan soal: `SD`, `SMP`, `SMA`, `UMUM`. Tutor memakai role `TUTOR_SD`, `TUTOR_SMP`, `TUTOR_SMA`, `TUTOR_UMUM`; API membatasi akses berdasarkan jenjang akun.
+- `placement_levels` menyimpan nama level per jenjang. `placement_evaluations.level_id` mereferensikan tabel itu; pilihan level saat evaluasi dibatasi ke jenjang siswa.
+- `questions.image_url` menyimpan URL gambar opsional pada bucket publik `question-images`. Unggahan menerima JPG, PNG, WebP sampai 2 MB.
+- `test_sessions.expires_at` menyimpan waktu habis berdasarkan `TEST_DURATION_MINUTES` (nilai fallback 60 menit, masih placeholder). Server menerima sinkronisasi offline sampai `OFFLINE_SYNC_GRACE_SECONDS` setelah batas waktu (fallback 120 detik), lalu menyelesaikan sesi secara otomatis saat ada akses.
+- `scripts/reset-test-baseline.mjs` adalah reset dan impor dataset uji yang berulang; tidak menjalankan migrasi dan hanya mempertahankan satu Admin serta level penempatan.
 ## 1. Document Overview
 - **Project Title:** Rancang Bangun Sistem Informasi Tes Penempatan Berbasis Web Menggunakan Algoritma Fisher-Yates Shuffle (Studi Kasus: Up Speaking Learning Centre)
 - **Product Name:** Up Speaking Placement Test System
@@ -34,15 +41,15 @@
 ### 3.1 Rincian Ekosistem Teknologi
 | Layer | Teknologi | Versi Target | Alasan Pemilihan & Nilai Guna |
 | :--- | :--- | :--- | :--- |
-| **Framework Fullstack** | **Next.js (App Router)** | `15.x / 14.x` | React Server Components, Server Actions/Route Handlers terpadu, dan zero-config deploy di Vercel. |
-| **Bahasa Pemrograman** | **TypeScript** | `5.x` | Type safety ujung-ke-ujung dari tabel database hingga antarmuka pengguna. |
+| **Framework Fullstack** | **Next.js (App Router)** | `14.2.x` | React Server Components, Server Actions/Route Handlers terpadu, dan zero-config deploy di Vercel. |
+| **Bahasa Pemrograman** | **TypeScript** | `^5` | Type safety ujung-ke-ujung dari tabel database hingga antarmuka pengguna. |
 | **Styling** | **Tailwind CSS** | `3.4.x` | Utilitas CSS modern dan ringan yang selaras dengan token desain Up Speaking. |
-| **Animasi & Transisi** | **Framer Motion (`motion`)** | `11.x` | Transisi halus antar-soal lembar ujian (stepper), modal dialog, dan status feedback tanpa lag. |
-| **Icon Pack** | **Lucide React** | `^0.4x` | Ikon modern, ringan, dan rapi. |
-| **Basis Data** | **PostgreSQL (Supabase)** | `15.x` | Database relasional tangguh berstandar industri dengan integritas referensial ACID penuh. |
-| **Akses Basis Data & Auth** | **Supabase Client (`@supabase/supabase-js` & `@supabase/ssr`)** | `^2.4x`, `^0.5x` | Klien resmi native Supabase untuk query SQL/PostgREST dan autentikasi cookie SSR. |
-| **Pustaka Ekspor Dokumen** | **ExcelJS** & **jsPDF + AutoTable** | `exceljs ^4.4`, `jspdf ^2.5` | Pembuat berkas laporan resmi `.xlsx` dan `.pdf` langsung dari browser / server. |
-| **Validasi Skema Form & API** | **Zod** | `^3.23` | Validasi input runtime yang ketat dan pesan validasi ramah pengguna. |
+| **Animasi & Transisi** | **Framer Motion** | `^14.1` | Transisi antar-soal lembar ujian, modal dialog, dan status feedback. |
+| **Icon Pack** | **Lucide React** | `^1.55` | Ikon fungsional pada antarmuka. |
+| **Basis Data** | **PostgreSQL (Supabase)** | `17.x` | Database relasional managed di Supabase. |
+| **Akses Basis Data & Auth** | **Supabase Client (`@supabase/supabase-js` & `@supabase/ssr`)** | `^2.109`, `^0.12` | Klien resmi Supabase untuk query SQL/PostgREST dan autentikasi cookie SSR. |
+| **Pustaka Ekspor Dokumen** | **ExcelJS** & **jsPDF + AutoTable** | `exceljs ^4.4`, `jspdf ^4.2` | Pembuat berkas laporan `.xlsx` dan `.pdf`. |
+| **Validasi Skema Form & API** | **Zod** | `^4.6` | Validasi input runtime dan pesan validasi pengguna. |
 
 ---
 
@@ -54,7 +61,7 @@ Sistem dibangun menggunakan pola **Modern Monolith Serverless Architecture** yan
 1. **Perangkat Siswa (Mobile Smartphone, Tablet, PC):**
    - Menjalankan antarmuka Next.js React (Lembar Ujian Stepper satu soal per halaman).
    - Menyimpan status pengerjaan lokal di `localStorage` (*Local Answer Caching*).
-   - Menjalankan *Elapsed Timer Client* yang menghitung durasi pengerjaan.
+   - Menjalankan timer hitung mundur berdasarkan `expires_at` dan selisih waktu server.
 2. **Perangkat Staf Lembaga (Admin & Tutor):**
    - Menjalankan Dashboard Staf Next.js React dengan Sidebar Navigasi di sisi kiri.
    - Mengelola sesi login melalui HttpOnly Session Cookies yang diterbitkan oleh Supabase Auth SSR.
@@ -62,7 +69,7 @@ Sistem dibangun menggunakan pola **Modern Monolith Serverless Architecture** yan
 ### Lapisan 2: Vercel Serverless Layer (Logika Aplikasi & API Handlers)
 1. **Next.js Middleware (`middleware.ts`):**
    - Memverifikasi cookie session staf pada setiap rute terproteksi (`/staff/admin/*` dan `/staff/tutor/*`).
-   - Menerapkan Role-Based Access Control (RBAC): memastikan Tutor Elementary hanya dapat mengakses modul Elementary, dan Tutor High School hanya mengakses High School.
+   - Menerapkan Role-Based Access Control (RBAC): setiap role tutor hanya dapat mengakses siswa dan soal dengan jenjang yang sama; pemeriksaan dilakukan di API server.
 2. **Algoritma Fisher-Yates Shuffle Engine (`lib/algorithms/fisher-yates.ts`):**
    - Modul murni TypeScript yang bertugas mengacak urutan butir soal dan opsi jawaban secara linear $O(n)$ tanpa bias.
 3. **Route Handlers (/api):**
@@ -91,7 +98,7 @@ Tabel ini memperluas data pengguna dari `auth.users` Supabase untuk mencatat per
 | `id` | `UUID` | **Primary Key**, berelasi langsung dengan `auth.users.id` di Supabase Auth. |
 | `full_name` | `VARCHAR(150)` | Nama lengkap staf (Admin / Tutor). |
 | `email` | `VARCHAR(150)` | Alamat email staf (unik). |
-| `role` | `VARCHAR(30)` | Peran staf: `'ADMIN'`, `'TUTOR_ELEMENTARY'`, atau `'TUTOR_HIGH_SCHOOL'`. |
+| `role` | `VARCHAR(30)` | Peran staf: `'ADMIN'`, `'TUTOR_SD'`, `'TUTOR_SMP'`, `'TUTOR_SMA'`, atau `'TUTOR_UMUM'`. |
 | `created_at` | `TIMESTAMPTZ` | Waktu pembuatan akun (default: `now()`). |
 
 #### 2. Tabel: `students` (Identitas Pendaftaran Siswa)
@@ -101,7 +108,7 @@ Mencatat siswa yang didaftarkan oleh Admin.
 | `id` | `UUID` | **Primary Key** (default: `gen_random_uuid()`). |
 | `full_name` | `VARCHAR(150)` | Nama lengkap siswa. |
 | `phone_number` | `VARCHAR(20)` | Nomor HP siswa / orang tua. |
-| `target_level` | `VARCHAR(30)` | Jenjang pendidikan: `'ELEMENTARY'` atau `'HIGH_SCHOOL'`. |
+| `target_level` | `VARCHAR(30)` | Jenjang pendidikan: `'SD'`, `'SMP'`, `'SMA'`, atau `'UMUM'`. |
 | `created_at` | `TIMESTAMPTZ` | Waktu pendaftaran siswa. |
 
 #### 3. Tabel: `test_sessions` (Sesi Ujian Siswa)
@@ -111,6 +118,7 @@ Mencatat siklus hidup sesi pengerjaan tes siswa.
 | `id` | `UUID` | **Primary Key** (default: `gen_random_uuid()`). |
 | `student_id` | `UUID` | **Foreign Key** ke `students.id` (ON DELETE CASCADE). |
 | `started_at` | `TIMESTAMPTZ` | Waktu siswa menekan tombol mulai tes di server. |
+| `expires_at` | `TIMESTAMPTZ` | Waktu habis, dihitung server dari waktu mulai dan durasi konfigurasi. |
 | `submitted_at` | `TIMESTAMPTZ` | Waktu siswa menyelesaikan dan mengumpulkan tes (nullable). |
 | `elapsed_seconds` | `INTEGER` | Akumulasi durasi pengerjaan dalam detik (default: `0`). |
 | `score_percentage`| `NUMERIC(5,2)` | Nilai skor otomatis pengerjaan: 0.00 s/d 100.00 (default: `0.00`). |
@@ -123,8 +131,9 @@ Menyimpan butir pertanyaan teks untuk masing-masing jenjang.
 | Nama Kolom | Tipe Data | Keterangan |
 | :--- | :--- | :--- |
 | `id` | `UUID` | **Primary Key** (default: `gen_random_uuid()`). |
-| `target_level` | `VARCHAR(30)` | Jenjang soal: `'ELEMENTARY'` atau `'HIGH_SCHOOL'`. |
+| `target_level` | `VARCHAR(30)` | Jenjang soal: `'SD'`, `'SMP'`, `'SMA'`, atau `'UMUM'`; soal tidak dipakai lintas jenjang. |
 | `question_text` | `TEXT` | Teks pertanyaan soal bahasa Inggris. |
+| `image_url` | `TEXT` | URL gambar soal, nullable. |
 | `is_active` | `BOOLEAN` | Penanda soal aktif digunakan atau tidak (default: `true`). |
 | `created_by` | `UUID` | **Foreign Key** ke `profiles.id` (nullable). |
 | `created_at` | `TIMESTAMPTZ` | Waktu soal ditambahkan. |
@@ -150,20 +159,32 @@ Mencatat pilihan jawaban siswa pada butir soal tertentu dalam satu sesi tes.
 | `display_order` | `INTEGER` | Urutan nomor soal hasil pengacakan Fisher-Yates untuk siswa tersebut. |
 | `synced_at` | `TIMESTAMPTZ` | Waktu sinkronisasi jawaban terakhir ke server. |
 
-#### 7. Tabel: `placement_evaluations` (Hasil Evaluasi & Penetapan Tutor)
+#### 7. Tabel: `placement_levels` (Level Penempatan per Jenjang)
+| Nama Kolom | Tipe Data | Keterangan |
+| :--- | :--- | :--- |
+| `id` | `UUID` | Primary Key. |
+| `target_level` | `VARCHAR(30)` | Jenjang yang memiliki level tersebut. |
+| `level_name` | `VARCHAR(80)` | Nama level yang dipilih tutor. |
+| `sort_order` | `INTEGER` | Urutan level dari terendah ke tertinggi. |
+
+Pasangan (`target_level`, `level_name`) dan (`target_level`, `sort_order`) unik. Tabel diisi melalui data awal; tidak ada halaman admin pengelolaan level.
+
+#### 8. Tabel: `placement_evaluations` (Hasil Evaluasi & Penetapan Tutor)
 Mencatat penetapan level resmi siswa oleh Tutor.
 | Nama Kolom | Tipe Data | Keterangan |
 | :--- | :--- | :--- |
 | `id` | `UUID` | **Primary Key** (default: `gen_random_uuid()`). |
 | `session_id` | `UUID` | **Foreign Key** ke `test_sessions.id` (unik, 1 sesi = 1 evaluasi final). |
 | `tutor_id` | `UUID` | **Foreign Key** ke `profiles.id` (tutor penilai). |
-| `assigned_level`| `VARCHAR(30)` | Level resmi: `'BEGINNER'`, `'INTERMEDIATE'`, atau `'ADVANCED'`. |
+| `level_id` | `UUID` | Foreign Key ke `placement_levels.id`; level harus cocok dengan jenjang siswa pada sesi terkait. |
 | `tutor_notes` | `TEXT` | Catatan evaluasi kualitatif tutor (opsional). |
 | `finalized_at` | `TIMESTAMPTZ` | Waktu penetapan level resmi (default: `now()`). |
 
 ---
 
-### 5.2 Skrip SQL DDL Lengkap (`supabase/schema.sql`)
+### 5.2 DDL Awal (Referensi Historis, Bukan Skema Aktual)
+
+DDL di bawah ini adalah rancangan awal dua jenjang dan **jangan dijalankan sebagai skema saat ini**. Skema berjalan dibentuk oleh migrasi berurutan pada `supabase/migrations`; perubahan empat jenjang menambahkan `image_url`, `expires_at`, `placement_levels`, dan mengganti `assigned_level` dengan `level_id`.
 
 ```sql
 -- 1. Ekstensi UUID
@@ -278,10 +299,10 @@ export function fisherYatesShuffle<T>(array: T[]): T[] {
 | Method | Path | Autentikasi | Deskripsi & Payload |
 | :--- | :--- | :--- | :--- |
 | `POST` | `/api/student/verify` | Publik | Validasi Nama & No HP, periksa status sesi pengerjaan.<br>**Body:** `{ fullName, phoneNumber }`<br>**Response:** `{ studentId, hasActiveSession, sessionId, status }` |
-| `POST` | `/api/student/start` | Publik | Memulai sesi tes baru atau melanjutkan sesi berjalan. Menjalankan pengacakan Fisher-Yates jika sesi baru.<br>**Body:** `{ studentId, deviceToken }`<br>**Response:** `{ session: { id, startedAt, elapsedSeconds, questions: [...] } }` |
-| `POST` | `/api/student/sync` | Sesi Siswa | Autosave jawaban ke server saat online.<br>**Body:** `{ sessionId, deviceToken, responses: [{ questionId, selectedOptionId }] }`<br>**Response:** `{ success: true, syncedCount: number }` |
-| `POST` | `/api/student/submit` | Sesi Siswa | Pengumpulan final lembar ujian.<br>**Body:** `{ sessionId, deviceToken, finalResponses: [...] }`<br>**Response:** `{ success: true, scorePercentage, status: 'COMPLETED' }` |
-| `GET` | `/api/student/result` | Publik | Mengambil hasil penempatan resmi siswa setelah difinalisasi.<br>**Query:** `?studentId=...&phoneNumber=...`<br>**Response:** `{ status, assignedLevel, tutorNotes, scorePercentage, elapsedSeconds }` |
+| `POST` | `/api/student/start` | Publik | Memulai atau melanjutkan sesi sesuai jenjang siswa; mengacak soal aktif jenjang tersebut. Sesi baru mendapat `expires_at` dari durasi server.<br>**Response:** sesi berisi `startedAt`, `expiresAt`, dan paket soal. |
+| `POST` | `/api/student/sync` | Sesi Siswa | Autosave jawaban dan antrean offline. Server menolak sinkronisasi setelah masa toleransi kedaluwarsa dan dapat menyelesaikan sesi otomatis.<br>**Body:** `{ sessionId, deviceToken, responses: [{ questionId, selectedOptionId }] }` |
+| `POST` | `/api/student/submit` | Sesi Siswa | Server memeriksa batas waktu; setelah kedaluwarsa, tes diselesaikan memakai jawaban yang telah tersimpan.<br>**Response:** `{ success, scorePercentage, status }` |
+| `GET` | `/api/student/result` | Publik | Mengambil hasil siswa. Jika sesi masih berlangsung tetapi telah melewati batas waktu dan toleransi, server menyelesaikannya saat akses.<br>Hasil evaluasi memuat nama level dari `placement_levels`. |
 
 ### 7.2 Staf Admin (Admin Endpoints)
 | Method | Path | Hak Akses | Deskripsi |
@@ -295,9 +316,10 @@ export function fisherYatesShuffle<T>(array: T[]): T[] {
 | `PUT` | `/api/admin/tutors` | Staf ADMIN | Memperbarui nama lengkap, email, password baru (opsional), dan jenjang penugasan tutor.<br>**Body:** `{ id, fullName, email, password?, role }` |
 | `DELETE`| `/api/admin/tutors?id={id}` | Staf ADMIN | **Menghapus akun Tutor dengan Proteksi Relasi.** Memvalidasi `id` (UUID), mencegah *self-deletion* admin, dan memblokir penghapusan jika tutor telah memiliki riwayat evaluasi siswa (HTTP 409) untuk melindungi foreign key `placement_evaluations`. |
 | `GET` | `/api/admin/questions` | Staf ADMIN | Mengambil daftar bank soal seluruh jenjang. |
-| `POST`| `/api/admin/questions` | Staf ADMIN | Menambah butir soal baru dengan 2 s/d 5 baris opsi dinamis. |
-| `PUT` | `/api/admin/questions/[id]` | Staf ADMIN | Mengubah teks pertanyaan, opsi jawaban, atau kunci benar. |
+| `POST`| `/api/admin/questions` | Staf ADMIN | Menambah butir soal dengan 2–5 opsi teks dan gambar opsional. Gambar diunggah melalui `/api/staff/question-images`. |
+| `PUT` | `/api/admin/questions/[id]` | Staf ADMIN | Mengubah jenjang, teks, gambar, opsi jawaban, atau kunci benar. |
 | `DELETE`| `/api/admin/questions/[id]` | Staf ADMIN | Menghapus butir soal. |
+| `POST` | `/api/staff/question-images` | ADMIN atau TUTOR | Mengunggah JPG/PNG/WebP hingga 2 MB ke bucket publik `question-images`; API soal membersihkan gambar lama saat diganti/dihapus. |
 | `GET` | `/api/admin/reports` | Staf ADMIN | Mengambil data rekapitulasi hasil tes seluruh siswa untuk tabel & ekspor. |
 
 ### 7.3 Staf Tutor (Tutor Endpoints)
@@ -306,7 +328,8 @@ export function fisherYatesShuffle<T>(array: T[]): T[] {
 | `GET` | `/api/tutor/dashboard` | Staf TUTOR | Mengambil metrik evaluasi khusus jenjang yang diampu tutor. |
 | `GET` | `/api/tutor/evaluations` | Staf TUTOR | Mengambil daftar siswa jenjang binaan dengan filter `COMPLETED` dan `FINALIZED`. |
 | `GET` | `/api/tutor/evaluations/[sessionId]` | Staf TUTOR | Mengambil rincian lembar jawaban siswa (soal, opsi dipilih, kunci jawaban benar, status benar/salah). |
-| `POST`| `/api/tutor/evaluations/[sessionId]` | Staf TUTOR | Menyimpan keputusan level final (`assignedLevel`) resmi siswa.<br>**Body:** `{ assignedLevel }` |
+| `POST`| `/api/tutor/evaluations/[sessionId]` | Staf TUTOR | Menyimpan keputusan level final sebagai `level_id`; server memastikan level cocok dengan jenjang siswa.<br>**Body:** `{ levelId }` |
+| `GET` | `/api/tutor/placement-levels` | Staf TUTOR | Mengambil level resmi khusus jenjang tutor yang sedang login. |
 | `GET` | `/api/tutor/questions` | Staf TUTOR | Mengambil bank soal khusus jenjang yang diampu tutor. |
 | `POST`| `/api/tutor/questions` | Staf TUTOR | Menambah butir soal khusus jenjang pengampu. |
 
@@ -320,10 +343,10 @@ export function fisherYatesShuffle<T>(array: T[]): T[] {
 2. **Pembuatan Akun Tutor Mandiri oleh Admin:**
    - Admin membuat akun Tutor melalui antarmuka web di `/staff/admin/tutors`.
    - Backend memanggil `supabaseAdmin.auth.admin.createUser({ email, password, email_confirm: true })`.
-   - Data otomatis dicatat ke tabel `profiles` dengan role `'TUTOR_ELEMENTARY'` atau `'TUTOR_HIGH_SCHOOL'`.
+   - Data otomatis dicatat ke tabel `profiles` dengan salah satu role `TUTOR_SD`, `TUTOR_SMP`, `TUTOR_SMA`, atau `TUTOR_UMUM`.
 3. **Role Enforcement (RBAC Middleware & Route Guards):**
    - Rute `/staff/admin/*` dan `/api/admin/*` menolak akses jika role pengguna bukan `ADMIN` (HTTP 403 Forbidden).
-   - Rute `/staff/tutor/*` dan `/api/tutor/*` memvalidasi bahwa Tutor Elementary hanya dapat melihat/mengubah data siswa jenjang `ELEMENTARY`, sedangkan Tutor High School hanya untuk `HIGH_SCHOOL`.
+   - API `/api/tutor/*` membatasi data siswa dan soal ke jenjang yang sama dengan role tutor; validasi dilakukan di server.
 4. **Proteksi Integritas Penghapusan Akun Tutor (Opsi A):**
    - Sebelum menghapus akun staf tutor dari Supabase Auth, backend memverifikasi apakah akun tersebut telah memiliki relasi pada tabel `placement_evaluations`.
    - Jika sudah memiliki riwayat penilaian siswa, penghapusan ditolak (HTTP 409 Conflict) demi menjaga keutuhan laporan audit placement test lembaga.
@@ -380,7 +403,7 @@ up-speaking/
 │   │   ├── student/
 │   │   │   ├── QuestionCard.tsx   # CMP-002: Kartu Soal & Opsi Dinamis
 │   │   │   ├── QuestionPalette.tsx# CMP-001: Palet Nomor Soal
-│   │   │   ├── ElapsedTimer.tsx   # CMP-003: Timer Hitung Maju
+│   │   │   ├── ElapsedTimer.tsx   # CMP-003: Timer berbasis waktu kedaluwarsa
 │   │   │   └── OfflineBanner.tsx  # CMP-004: Banner Status Koneksi
 │   │   ├── staff/
 │   │   │   ├── Sidebar.tsx        # CMP-005: Sidebar Navigasi Staf
@@ -389,7 +412,7 @@ up-speaking/
 │   │   └── ui/                    # Base UI (Button, Modal, Input, Badge)
 │   ├── hooks/                     # Custom React Hooks
 │   │   ├── useOfflineSync.ts      # Hook sinkronisasi localStorage & jaringan
-│   │   └── useElapsedTimer.ts     # Hook kalkulasi waktu hitung maju
+│   │   └── useElapsedTimer.ts     # Hook kalkulasi waktu tersisa
 │   ├── lib/                       # Utilities & Business Logic
 │   │   ├── algorithms/
 │   │   │   └── fisher-yates.ts    # Algoritma Fisher-Yates Shuffle
@@ -467,14 +490,14 @@ VALUES (
 | **FR-005** | Simpan sesi lokal & auto-resume | Browser `localStorage` + hook `useOfflineSync.ts` |
 | **FR-006** | Pengambilalihan sesi di HP baru | Kolom `test_sessions.device_token` dan validasi token di API handler |
 | **FR-007** | Pengerjaan offline & auto-sync | `localStorage` queue + sync handler di `/api/student/sync` |
-| **FR-008** | Timer hitung maju (*elapsed timer*) | Perhitungan selisih timestamp `Date.now() - started_at` di `useElapsedTimer.ts` |
+| **FR-008** | Timer hitung mundur dan batas waktu | `test_sessions.expires_at`, `TEST_DURATION_MINUTES`, `OFFLINE_SYNC_GRACE_SECONDS`, dan pemeriksaan server pada sync/submit/akses hasil |
 | **FR-009** | Validasi online saat submit tes | Pemeriksaan `navigator.onLine` & transaksi atomik di `/api/student/submit` |
 | **FR-010** | Soft reset sesi tes siswa oleh Admin | Endpoint `/api/admin/students/[id]/reset` mengubah status sesi lama ke `RESET` |
 | **FR-011** | Opsi dinamis 2 s/d 5 baris | Relasi 1-to-N `questions` ke `question_options` di PostgreSQL |
 | **FR-012** | Seluruh soal aktif diujikan | Query Supabase: `.from('questions').select('*, question_options(*)').eq('target_level', level).eq('is_active', true)` |
 | **FR-013** | Filter siswa Perlu Dinilai vs Selesai | Query Supabase dengan filter `.eq('status', 'COMPLETED')` |
-| **FR-014** | Panduan rentang nilai lembaga | Logika evaluator di `EvaluationModal.tsx` & acuan skor (0-59, 60-79, 80-100) |
-| **FR-015** | Penetapan level & catatan Tutor | Endpoint `/api/tutor/evaluations/[sessionId]` insert `placement_evaluations` |
+| **FR-014** | Pilihan level sesuai jenjang siswa | Endpoint `/api/tutor/placement-levels` mengambil data `placement_levels` berdasarkan jenjang |
+| **FR-015** | Penetapan level Tutor | Endpoint `/api/tutor/evaluations/[sessionId]` menyimpan `level_id` ke `placement_evaluations` |
 | **FR-016** | Ekspor laporan ke Excel & PDF | Modul `excel-generator.ts` (ExcelJS) & `pdf-generator.ts` (jsPDF) |
 | **FR-017** | Admin mendaftarkan akun Tutor baru | Endpoint `/api/admin/tutors` (Supabase Admin Auth API) & UI `/staff/admin/tutors` |
 

@@ -1,6 +1,6 @@
 # Product Requirements Document (PRD)
 
-> **Pembaruan kebutuhan:** Baca [dokumen kebutuhan terbaru](STAKEHOLDER_REQUIREMENTS_UPDATE.md). Ketentuan di sana menggantikan bagian dokumen ini yang masih menyebut dua jenjang lama, role tutor lama, level bersama, atau timer hitung maju.
+> **Status:** PRD ini diselaraskan dengan [keputusan stakeholder terbaru](STAKEHOLDER_REQUIREMENTS_UPDATE.md). Jenjang dan level penempatan bersifat spesifik per siswa; aturan timer mengikuti waktu kedaluwarsa sesi di server.
 ## 1. Document Overview
 - **Project Title:** Rancang Bangun Sistem Informasi Tes Penempatan Berbasis Web Menggunakan Algoritma Fisher-Yates Shuffle (Studi Kasus: Up Speaking Learning Centre)
 - **Product Name:** Up Speaking Placement Test System
@@ -12,7 +12,7 @@
 ---
 
 ## 2. Problem Statement
-Up Speaking Learning Centre adalah lembaga kursus bahasa Inggris yang melayani peserta didik jenjang *Elementary* dan *High School*. Saat ini, penentuan level awal siswa (*student placement test*) masih diselenggarakan secara manual menggunakan lembar kertas. Proses manual ini menimbulkan tiga permasalahan utama:
+Up Speaking Learning Centre melayani peserta didik jenjang SD, SMP, SMA, dan UMUM. Penentuan level awal siswa (*student placement test*) sebelumnya dilakukan menggunakan lembar kertas. Proses manual ini menimbulkan tiga permasalahan utama:
 
 1. **Beban Administratif & Kerentanan Human Error:**
    - Pemeriksaan lembar jawaban dan perhitungan skor manual rentan terhadap salah hitung (*clerical error*), yang dapat menyebabkan kesalahan fatal pada penentuan level awal siswa.
@@ -26,13 +26,13 @@ Up Speaking Learning Centre adalah lembaga kursus bahasa Inggris yang melayani p
 ## 3. Target Users and Roles
 
 ### 1. Student (Siswa):
-- Siswa jenjang *Elementary* dan *High School*.
+- Siswa jenjang SD, SMP, SMA, dan UMUM.
 - Mengakses tes melalui browser web menggunakan **Nama Lengkap + Nomor HP** (yang didaftarkan oleh Admin).
-- Begitu login berhasil, langsung diarahkan ke lembar soal pilihan ganda acak dengan timer hitung maju (*elapsed timer*). Seluruh soal aktif yang ada di bank soal jenjangnya akan diujikan.
+- Setelah verifikasi, siswa diarahkan ke lembar soal pilihan ganda acak sesuai jenjang dengan timer hitung mundur. Seluruh soal aktif jenjangnya diujikan; waktu terus berjalan saat siswa keluar dari halaman.
 - Dapat melanjutkan pengerjaan secara offline jika internet tiba-tiba terputus, dan mengirimkan (*submit*) lembar jawaban saat terhubung online.
 
 ### 2. Admin:
-- Mendaftarkan siswa baru (Nama Lengkap, Nomor HP Siswa/Ortu, Pilihan Jenjang: *Elementary* / *High School*).
+- Mendaftarkan siswa baru (Nama Lengkap, Nomor HP Siswa/Ortu, dan jenjang SD/SMP/SMA/UMUM).
 - **Mendaftarkan dan mengelola akun staf Tutor** (Nama Lengkap, Email, Password Sementara, Jenjang yang Diampu).
 - Melakukan **Reset Sesi Tes** (*Soft Reset*) jika siswa perlu mengulang tes dari awal akibat kendala teknis.
 - Mengelola seluruh bank soal untuk semua jenjang (tambah, edit, hapus butir soal).
@@ -40,12 +40,10 @@ Up Speaking Learning Centre adalah lembaga kursus bahasa Inggris yang melayani p
 - Mengekspor rekapitulasi data hasil tes siswa ke format **Excel (.xlsx)** dan **PDF (.pdf)**.
 
 ### 3. Tutor:
-- Terbagi berdasarkan spesialisasi jenjang:
-  - *Tutor Elementary* (khusus siswa jenjang *Elementary*).
-  - *Tutor High School* (khusus siswa jenjang *High School*).
+- Memiliki role sesuai jenjang: `TUTOR_SD`, `TUTOR_SMP`, `TUTOR_SMA`, atau `TUTOR_UMUM`; tutor hanya melihat dan mengevaluasi siswa dengan jenjang yang sama. Pemeriksaan dilakukan di server.
 - Login menggunakan akun yang telah dibuatkan oleh Admin.
 - Mengelola bank soal khusus jenjang yang diampunya (tambah, edit, hapus butir soal).
-- Meninjau hasil tes siswa (persentase skor otomatis, durasi pengerjaan *elapsed time*, detail jawaban) dan menetapkan level final (*Beginner*, *Intermediate*, *Advanced*) secara objektif.
+- Meninjau skor dan detail jawaban siswa, lalu menetapkan level final dari daftar `placement_levels` milik jenjang siswa.
 - Mengekspor rekapitulasi data hasil penempatan siswa sesuai jenjangnya ke format **Excel (.xlsx)** dan **PDF (.pdf)**.
 
 ---
@@ -68,15 +66,15 @@ Up Speaking Learning Centre adalah lembaga kursus bahasa Inggris yang melayani p
   - Melakukan sinkronisasi otomatis (*auto-sync*) ke server saat koneksi internet kembali aktif.
 - **Mekanisme Soft Reset yang Aman:** Memungkinkan Admin mereset sesi tes siswa (membatalkan sesi lama sebagai arsip audit trail dan menerbitkan sesi baru yang bersih) tanpa menghapus data secara permanen.
 - **Struktur Opsi Jawaban Dinamis:** Mendukung jumlah opsi fleksibel per butir soal (misal 2 opsi A–B, 4 opsi A–D, hingga 5 opsi A–E).
-- **Pencatat Waktu Hitung Maju (*Elapsed Timer*):** Menghitung total durasi pengerjaan siswa tanpa menghentikan paksa ujian (*no countdown auto-submit*), sebagai parameter pendukung evaluasi tutor.
-- **Evaluasi Human-in-the-Loop:** Auto-scoring instan dilengkapi acuan rentang nilai lembaga (*Beginner: 0–59%*, *Intermediate: 60–79%*, *Advanced: 80–100%*), dengan wewenang penetapan level akhir di tangan Tutor.
+- **Batas Waktu Tes:** Durasi satu konfigurasi untuk semua jenjang melalui `TEST_DURATION_MINUTES` (fallback 60 menit sebagai placeholder, belum final). Server menyimpan `expires_at`, memberi toleransi sinkronisasi offline lewat `OFFLINE_SYNC_GRACE_SECONDS` (fallback 120 detik sebagai usulan sementara), menolak jawaban setelah toleransi, dan menyelesaikan tes otomatis saat waktu habis.
+- **Evaluasi Tutor:** Skor objektif dihitung sistem; tutor menetapkan level akhir dari daftar level yang sesuai dengan jenjang siswa. Level tidak dipakai bersama lintas jenjang.
 - **Export Data Ramah Pengguna:** Memfasilitasi ekspor laporan hasil tes siswa ke format **Excel (.xlsx)** dan **PDF (.pdf)** untuk Admin dan Tutor.
 
 ### 4.2 Non-Goals (Out of Scope untuk MVP)
 - Tidak ada pengaturan kuota pemilihan soal; seluruh soal aktif pada jenjang terkait diujikan semuanya.
 - Tidak ada layar konfirmasi/prates terpisah; login langsung membuka lembar soal.
 - Tidak menggunakan Progressive Web App (PWA) / service worker offline shell; murni sistem web responsif.
-- Tidak ada batasan waktu mundur otomatis (*countdown timer auto-kick*).
+- Tidak ada pengaturan durasi terpisah per jenjang; durasi bersama diatur melalui konfigurasi server.
 - Tidak ada modul audio/speech processing, voice recording, atau AI speaking assessment (seluruh tes berbasis teks pilihan ganda).
 - Tidak ada modul transaksi pembayaran (*payment gateway*) atau absensi kelas.
 - Tidak ada tipe soal esai/uraian bebas di MVP.
@@ -106,11 +104,11 @@ Up Speaking Learning Centre adalah lembaga kursus bahasa Inggris yang melayani p
 ## 6. Feature Scope and Priorities (MVP)
 
 ### F-01: User, Tutor, & Student Management
-- Autentikasi email & password untuk staf (`Admin`, `Tutor Elementary`, `Tutor High School`).
+- Autentikasi email & password untuk staf (`ADMIN`, `TUTOR_SD`, `TUTOR_SMP`, `TUTOR_SMA`, `TUTOR_UMUM`).
 - **Manajemen Akun Tutor oleh Admin:** Form pendaftaran akun tutor baru, pengeditan profil & jenjang penugasan, serta penghapusan akun tutor secara aman berbasis proteksi integritas relasi (menolak penghapusan akun jika tutor telah memiliki riwayat penilaian siswa guna menjamin keutuhan arsip laporan lembaga, serta proteksi larangan *self-deletion* admin).
-- **Manajemen Siswa oleh Admin:** Pendaftaran siswa (Nama Lengkap, Nomor HP Siswa/Ortu, Pilihan Jenjang: *Elementary* / *High School*), pengeditan identitas siswa (koreksi nama/HP/jenjang), dan penghapusan data siswa yang belum mengikuti tes.
+- **Manajemen Siswa oleh Admin:** Pendaftaran, pengeditan identitas, dan penghapusan siswa yang memenuhi aturan integritas; jenjang yang tersedia adalah SD, SMP, SMA, dan UMUM.
 - Autentikasi siswa langsung berbasis **Nama Lengkap + Nomor HP** (tanpa layar perantara, langsung membuka lembar soal).
-- Role-Based Access Control (RBAC) ketat antara Tutor Elementary dan High School.
+- Role-Based Access Control (RBAC) membatasi setiap tutor ke jenjang yang sama dengan role akunnya, diperiksa di server.
 
 ### F-02: Session Lifecycle, Recovery, & Soft Reset
 - **Token Sesi Siswa Kriptografis (HMAC-SHA256):** Penerbitan token sesi terenkripsi berumur 7 hari dengan cookie `HttpOnly` + `SameSite=lax` untuk verifikasi kepemilikan sesi dan lembar hasil ujian.
@@ -124,21 +122,20 @@ Up Speaking Learning Centre adalah lembaga kursus bahasa Inggris yang melayani p
   - Pengacakan urutan opsi jawaban dinamis per butir soal.
 - **Preloaded Question Package:** Seluruh butir soal aktif di-download ke browser saat siswa mulai membuka tes.
 - **Local Answer Caching & Auto-Sync:** Jawaban disimpan secara lokal di `localStorage` saat offline dan otomatis dikirimkan ke server saat jaringan online kembali.
-- **Elapsed Timer:** Timer hitung maju berbasis server timestamp yang tetap akurat saat browser di-refresh.
+- **Timer Berbatas Waktu:** Hitung mundur dari `test_sessions.expires_at`; server memeriksa batas waktu pada simpan jawaban/pengumpulan dan menyelesaikan sesi kedaluwarsa secara otomatis saat akses.
 - **Submission Gate:** Validasi koneksi internet saat tombol submit ditekan untuk memastikan kalkulasi nilai berhasil.
 
 ### F-04: Dynamic Question Bank Management
 - **CRUD Bank Soal Lengkap:** Pembuatan (*Create*), Peninjauan (*Read*), Pengeditan (*Update* redaksi pertanyaan, opsi, dan kunci jawaban), dan Penghapusan (*Delete*) butir soal terisolasi per jenjang.
 - Fleksibilitas jumlah opsi jawaban per butir soal (dinamis: 2, 3, 4, atau 5 opsi).
+- Gambar soal bersifat opsional untuk semua jenjang. Gambar tampil pada lembar tes dan dapat diunggah Admin atau Tutor dalam format JPG, PNG, atau WebP hingga 2 MB.
+- Dataset baseline berisi 40 soal SD, 30 SMP, 30 SMA, 40 UMUM, serta 13 soal bergambar untuk SD.
 - Seluruh butir soal yang berstatus aktif di bank soal otomatis menjadi paket soal ujian bagi jenjang terkait.
 
 ### F-05: Evaluation, Level Finalization, & Reporting
 - Auto-scoring instan setelah submit (persentase benar dan perbandingan jumlah benar/salah).
 - **Peninjauan Lembar Jawaban Siswa:** Komponen drawer lipat (*collapsible*) pada modal evaluasi yang menampilkan seluruh butir soal, status Benar/Salah, opsi yang dipilih siswa, serta kunci jawaban resmi.
-- **Penetapan Level Mandiri oleh Tutor:** Form modal evaluasi ringkas dan minimalis dengan pilihan 3 level resmi:
-  - *Beginner:* Acuan rentang 0% – 59%
-  - *Intermediate:* Acuan rentang 60% – 79%
-  - *Advanced:* Acuan rentang 80% – 100%
+- **Penetapan Level oleh Tutor:** Form modal menyediakan level dari `placement_levels` yang sesuai jenjang siswa; tidak ada rentang skor bersama yang menentukan level otomatis.
 - Penetapan level final langsung dan bersih tanpa kolom catatan berlebih atau rekomendasi sistem otomatis.
 - Filter status peninjauan di dashboard Tutor (*Perlu Dinilai* vs *Selesai Dinilai*).
 - **Fitur Export Rekapitulasi ke Excel (.xlsx) dan PDF (.pdf)** untuk Admin dan Tutor.
@@ -156,14 +153,14 @@ Up Speaking Learning Centre adalah lembaga kursus bahasa Inggris yang melayani p
 | **FR-005** | Sistem wajib menyimpan `session_id` di `localStorage` perangkat siswa agar siswa tidak perlu login ulang saat me-refresh halaman atau membuka ulang browser pada perangkat yang sama. | US-005 |
 | **FR-006** | Jika siswa login dari perangkat baru dengan sesi yang masih `IN_PROGRESS`, sistem wajib memindahkan sesi ke perangkat baru dan menonaktifkan akses pada perangkat lama. | US-006 |
 | **FR-007** | Sistem wajib mendukung pengerjaan offline dengan menyimpan jawaban di `localStorage` saat internet terputus, dan otomatis menyinkronkannya ke server saat internet kembali aktif. | US-007 |
-| **FR-008** | Sistem wajib mencatat durasi waktu pengerjaan secara hitung maju (*elapsed timer*) berdasarkan selisih waktu sekarang dengan waktu mulai di server. | US-004, US-007 |
-| **FR-009** | Pengumpulan tes (*submit*) wajib mensyaratkan koneksi internet aktif untuk mengunci status menjadi `COMPLETED`, menyimpan durasi final, dan menghitung skor otomatis. | US-008 |
+| **FR-008** | Sistem wajib menampilkan hitung mundur dari `expires_at`, yang ditetapkan saat sesi dibuat berdasarkan durasi konfigurasi server; waktu tetap berjalan saat siswa meninggalkan halaman. | US-004, US-007 |
+| **FR-009** | Server memeriksa kedaluwarsa saat menyimpan atau mengumpulkan jawaban, memberi toleransi konfigurasi untuk antrean offline, dan otomatis menyelesaikan sesi lewat waktu dengan jawaban yang tersimpan. | US-008 |
 | **FR-010** | Admin wajib dapat melakukan *Soft Reset* sesi tes siswa, mengubah status sesi lama menjadi `RESET` dan membuatkan sesi baru berstatus `NOT_STARTED`. | US-002 |
 | **FR-011** | Form bank soal wajib mendukung jumlah opsi dinamis (minimal 2, maksimal 5 opsi) per butir soal. | US-011 |
 | **FR-012** | Seluruh butir soal yang berstatus aktif di bank soal jenjang terkait wajib diujikan seluruhnya kepada siswa. | US-004 |
 | **FR-013** | Dashboard Tutor wajib menyediakan filter data siswa berdasarkan status evaluasi (`Perlu Dinilai` dan `Selesai Dinilai`), serta mengabaikan sesi yang berstatus `RESET`. | US-009 |
-| **FR-014** | Sistem wajib menampilkan acuan rentang nilai lembaga pada card pilihan level di modal evaluasi Tutor (0–59% Beginner, 60–79% Intermediate, 80–100% Advanced) dan ringkasan skor tes objektif. | US-010 |
-| **FR-015** | Tutor berwenang menetapkan level akhir siswa (`Beginner`, `Intermediate`, `Advanced`) secara mandiri berdasarkan tinjauan profil skor dan lembar rincian jawaban siswa. | US-010 |
+| **FR-014** | Sistem wajib menampilkan ringkasan skor objektif dan pilihan level yang berasal dari `placement_levels` sesuai jenjang siswa. | US-010 |
+| **FR-015** | Tutor berwenang menetapkan level akhir siswa dari level yang tersedia khusus untuk jenjang siswa setelah meninjau lembar jawaban. | US-010 |
 | **FR-016** | Admin dan Tutor wajib dapat mengekspor rekapitulasi data hasil tes siswa ke format file **Excel (.xlsx)** dan **PDF (.pdf)**. | US-003 |
 | **FR-017** | Admin wajib dapat mendaftarkan akun staf Tutor baru (Nama Lengkap, Email, Password Sementara, Jenjang yang Diampu) langsung dari antarmuka web. | US-013 |
 
@@ -171,13 +168,14 @@ Up Speaking Learning Centre adalah lembaga kursus bahasa Inggris yang melayani p
 
 ## 8. Conceptual Data Model
 Entitas utama dalam sistem:
-1. **User / Profile (Staf Lembaga):** `id`, `full_name`, `email`, `role` (`ADMIN`, `TUTOR_ELEMENTARY`, `TUTOR_HIGH_SCHOOL`), `created_at`.
-2. **Student:** `id`, `full_name`, `phone_number`, `target_level` (`ELEMENTARY`, `HIGH_SCHOOL`), `created_at`.
-3. **Question (Bank Soal):** `id`, `target_level`, `question_text`, `is_active`, `created_by`.
+1. **User / Profile (Staf Lembaga):** `id`, `full_name`, `email`, `role` (`ADMIN`, `TUTOR_SD`, `TUTOR_SMP`, `TUTOR_SMA`, `TUTOR_UMUM`), `created_at`.
+2. **Student:** `id`, `full_name`, `phone_number`, `target_level` (`SD`, `SMP`, `SMA`, `UMUM`), `created_at`.
+3. **Question (Bank Soal):** `id`, `target_level`, `question_text`, `image_url` (nullable), `is_active`, `created_by`.
 4. **Question Option (Opsi Dinamis):** `id`, `question_id`, `option_text`, `is_correct` (boolean), `sort_order`.
-5. **Test Session (Sesi Tes):** `id`, `student_id`, `started_at`, `submitted_at`, `elapsed_seconds`, `score_percentage`, `device_token`, `status` (`IN_PROGRESS`, `COMPLETED`, `FINALIZED`, `RESET`).
+5. **Test Session (Sesi Tes):** `id`, `student_id`, `started_at`, `expires_at`, `submitted_at`, `elapsed_seconds`, `score_percentage`, `device_token`, `status` (`IN_PROGRESS`, `COMPLETED`, `FINALIZED`, `RESET`).
 6. **Test Response (Jawaban Siswa):** `id`, `session_id`, `question_id`, `selected_option_id`, `display_order`, `synced_at`.
-7. **Placement Evaluation (Penetapan Tutor):** `id`, `session_id`, `tutor_id`, `assigned_level`, `tutor_notes`, `finalized_at`.
+7. **Placement Level:** `id`, `target_level`, `level_name`, `sort_order`; unik untuk pasangan jenjang dan nama level.
+8. **Placement Evaluation (Penetapan Tutor):** `id`, `session_id`, `tutor_id`, `level_id` (FK ke `placement_levels`), `tutor_notes`, `finalized_at`.
 
 ---
 
@@ -185,9 +183,10 @@ Entitas utama dalam sistem:
 1. **Internet Putus Saat Tes Berlangsung:** Seluruh soal aktif sudah preloaded; jawaban disimpan di `localStorage`; auto-sync saat online kembali.
 2. **Internet Putus Saat Submit:** Sistem meminta siswa menghubungkan kembali internet sebelum submit.
 3. **Siswa Keluar dari Browser Saat Tes Sedang Berlangsung:** `localStorage` memulihkan sesi `in_progress` otomatis tanpa login ulang.
-4. **Pergantian Perangkat (HP Mati):** Login di HP baru memindahkan sesi dan mencabut akses di HP lama.
-5. **Admin Mereset Tes:** Sesi lama berstatus `RESET` (tersimpan sebagai riwayat), siswa mendapat sesi baru yang bersih.
-6. **Pendaftaran Email Tutor Duplikat:** Sistem menolak pembuatan akun jika email tutor telah terdaftar sebelumnya dengan pesan validasi ramah.
+4. **Waktu Tes Habis:** Server menyelesaikan sesi menggunakan jawaban yang tersimpan; soal yang tidak dijawab tetap kosong. Jika siswa kembali setelah batas waktu dan toleransi, sistem menyelesaikan sesi saat diakses.
+5. **Pergantian Perangkat (HP Mati):** Login di HP baru memindahkan sesi dan mencabut akses di HP lama.
+6. **Admin Mereset Tes:** Sesi lama berstatus `RESET` (tersimpan sebagai riwayat), siswa mendapat sesi baru yang bersih.
+7. **Pendaftaran Email Tutor Duplikat:** Sistem menolak pembuatan akun jika email tutor telah terdaftar sebelumnya dengan pesan validasi ramah.
 
 ---
 

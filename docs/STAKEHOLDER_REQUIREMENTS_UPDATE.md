@@ -1,6 +1,8 @@
-# Pembaruan Kebutuhan Placement Test
+# Kebutuhan dan Status Sistem Placement Test
 
-Dokumen ini menjadi sumber terbaru untuk kebutuhan yang menggantikan spesifikasi lama. Dokumen PRD, Technical Spec, UI/UX Design Brief, Task Breakdown, dan Test Report masih memuat rancangan awal di beberapa bagian; bagian yang bertentangan harus dibaca mengikuti keputusan di sini.
+Dokumen ini mencatat keputusan stakeholder terbaru. Jika ada uraian rancangan lama yang belum diperbarui di PRD, Technical Spec, UI/UX Design Brief, Task Breakdown, atau Test Report, gunakan keputusan di sini sebagai acuan sampai dokumen terkait diselaraskan.
+
+**Status implementasi per 1 Desember 2026:** migrasi empat jenjang diterapkan pada project Supabase uji; baseline 140 soal dan 13 gambar telah diimpor dan diverifikasi. Perubahan kode berada di branch fitur dan PR draft.
 
 ## Jenjang dan role
 
@@ -25,7 +27,8 @@ Level disimpan di `placement_levels` (`id`, `target_level`, `level_name`, `sort_
 - SD membutuhkan total 40 soal, termasuk 13 soal bergambar. SMP dan SMA masing-masing 30 soal; UMUM 40 soal. Semua pilihan ganda dengan pilihan jawaban berupa teks.
 - `questions.image_url` opsional untuk semua jenjang. Gambar soal disimpan di bucket publik Supabase Storage `question-images`.
 - Admin dan tutor semua jenjang dapat mengunggah gambar berformat JPG, PNG, atau WebP dengan ukuran maksimal 2 MB. Dataset awal saat ini hanya memiliki 13 soal bergambar untuk SD.
-- Soal asli akan dimasukkan kemudian. Data uji lama dikosongkan kecuali akun Admin.
+- Dataset awal sudah dimasukkan menggunakan `scripts/reset-test-baseline.mjs`: 140 soal (SD 40, SMP 30, SMA 30, UMUM 40) dan 13 gambar (SD). Skrip dapat dipakai ulang untuk mereset database uji ke baseline; skrip hanya mengambil data yang dipakai aplikasi dan tidak mengimpor `skill`, `indicator`, atau `level` dari CSV.
+- Saat reset baseline dijalankan, data QA siswa/tutor/tes dihapus; satu akun Admin dan 17 level penempatan dipertahankan. Lihat [panduan impor dan reset](DATASET_IMPORT.md).
 
 ## Waktu dan penyelesaian
 

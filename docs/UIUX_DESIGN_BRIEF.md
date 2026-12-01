@@ -1,6 +1,6 @@
 # UI/UX Design Brief
 
-> **Pembaruan kebutuhan:** Baca [dokumen kebutuhan terbaru](STAKEHOLDER_REQUIREMENTS_UPDATE.md). Ketentuan di sana menggantikan bagian dokumen ini yang masih menyebut dua jenjang lama, role tutor lama, level bersama, atau timer hitung maju.
+> **Status:** Brief ini diselaraskan dengan [keputusan stakeholder terbaru](STAKEHOLDER_REQUIREMENTS_UPDATE.md). Rincian visual mengikuti antarmuka yang telah dibuat; keputusan jenjang, timer, dan level mengikuti dokumen kebutuhan tersebut.
 ## 1. Document Overview
 - **Project Title:** Rancang Bangun Sistem Informasi Tes Penempatan Berbasis Web Menggunakan Algoritma Fisher-Yates Shuffle (Studi Kasus: Up Speaking Learning Centre)
 - **Product Name:** Up Speaking Placement Test System
@@ -16,7 +16,7 @@
 - **Brand Assets:** [Logo Resmi Up Speaking Learning Centre](file:///D:/SeptianoF/Projects/Learning/up-speaking/assets/logo/logo.png).
 - **Core Design Decisions:**
   1. **Halaman Beranda & Auto-Redirect Sesi Berjalan:** Siswa baru disambut oleh halaman informasi dan petunjuk tes. Jika siswa me-refresh/menutup tab saat tes berjalan, sistem otomatis langsung me-*redirect* siswa kembali ke Lembar Ujian (`SCR-003`).
-  2. **Format Lembar Tes Siswa:** Satu soal per halaman (*Stepper*) dilengkapi palet nomor soal, indikator status koneksi, dan timer hitung maju.
+  2. **Format Lembar Tes Siswa:** Soal per halaman (*Stepper*) dilengkapi palet nomor soal, indikator status koneksi, gambar soal bila tersedia, dan timer hitung mundur.
   3. **Manajemen Akun Tutor oleh Admin:** Admin memiliki menu khusus **Kelola Tutor (`SCR-014`)** untuk mendaftarkan akun pengajar baru (Nama, Email, Password Sementara, Jenjang yang Diampu) tanpa intervensi manual pada basis data.
   4. **Pemisahan Navigasi & Tombol Aksi Cepat (Quick Actions):** Dashboard staf (Admin & Tutor) memiliki menu mandiri yang fokus pada ringkasan analitis dan dilengkapi kartu **Aksi Cepat (*Quick Action Cards*)** untuk operasional harian.
   5. **Pemeriksaan Hasil Akhir oleh Siswa:** Layar penyelesaian (`SCR-004`) menampilkan konfirmasi bahwa tes selesai dikumpulkan, dan jika dibuka kembali setelah tutor selesai menilai, layar otomatis menampilkan kartu pengumuman level resmi.
@@ -30,7 +30,7 @@
 1. **Seamless Continuity & Zero-Friction Resume (Kelancaran Pengerjaan):**
    - Jika browser tertutup atau ter-refresh di tengah tes, sistem langsung mengembalikan siswa ke nomor soal terakhir secara otomatis (*auto-redirect*) tanpa memerlukan login ulang.
 2. **Distraction-Free Focus (Fokus Bebas Distraksi saat Tes):**
-   - Lembar ujian siswa dirancang bersih dari ornamen yang tidak perlu. Teks pertanyaan disajikan jelas dan besar, opsi jawaban lega (*fat-finger proof*), dan timer hitung maju disajikan secara informatif.
+   - Lembar ujian siswa menampilkan teks soal, gambar soal bila tersedia, opsi jawaban berupa teks, dan timer hitung mundur yang mudah dibaca.
 3. **Single Responsibility with Quick Actions (Fokus Halaman & Akses Cepat Staf):**
    - Setiap halaman memiliki satu fokus utama, namun halaman Dashboard dilengkapi tombol aksi cepat (*Quick Actions*) untuk tugas operasional harian tanpa harus berpindah-pindah menu.
 4. **Resilient Feedback & Error Tolerance (Ketahanan Terhadap Gangguan):**
@@ -100,7 +100,7 @@ Identitas visual mengadopsi warna asli logo resmi **Up Speaking Learning Centre*
 | **SCR-006** | Admin Dashboard | Admin | Pusat ringkasan metrik dan **Tombol Aksi Cepat Admin** | Pantau metrik, klik Aksi Cepat |
 | **SCR-007** | Admin Kelola Siswa | Admin | Pendaftaran siswa baru, daftar data siswa, dan Soft Reset Sesi | Daftarkan Siswa, Edit Siswa, Hapus Siswa (Belum Tes), Reset Sesi Tes |
 | **SCR-008** | Admin Hasil & Laporan | Admin | Rekapitulasi nilai seluruh jenjang dan fitur ekspor dokumen | Filter data, Export Excel (.xlsx) & PDF (.pdf) |
-| **SCR-009** | Admin Bank Soal | Admin | Manajemen seluruh butir soal (Elementary & High School) | Tambah Soal Dinamis, Edit, Hapus |
+| **SCR-009** | Admin Bank Soal | Admin | Manajemen butir soal SD, SMP, SMA, dan UMUM | Tambah/Edit/Hapus soal, pilih jenjang, unggah/hapus gambar |
 | **SCR-010** | Tutor Dashboard | Tutor | Pusat ringkasan metrik jenjang dan **Tombol Aksi Cepat Tutor** | Pantau metrik, klik Aksi Cepat |
 | **SCR-011** | Tutor Penilaian Siswa | Tutor | Peninjauan detail jawaban, skor, durasi, dan formulir penetapan level | Tinjau Jawaban, Tetapkan Level Final |
 | **SCR-012** | Tutor Laporan & Rekap | Tutor | Rekapitulasi hasil penempatan khusus jenjang yang diampu | Filter data, Export Excel (.xlsx) & PDF (.pdf) |
@@ -121,7 +121,7 @@ Identitas visual mengadopsi warna asli logo resmi **Up Speaking Learning Centre*
    - Siswa menginput **Nama Lengkap** dan **Nomor Handphone** $\rightarrow$ Klik **"Masuk ke Tes"**.
    - Sistem memvalidasi data pendaftaran. Jika cocok dan belum tes, paket soal diunduh dan lembar ujian dibuka (`SCR-003`).
 3. **Langkah 3: Mengerjakan Soal Tes (`SCR-003`)**
-   - Siswa mengerjakan soal satu per satu. Timer hitung maju berjalan.
+   - Siswa mengerjakan soal satu per satu. Timer menghitung mundur dari waktu kedaluwarsa sesi; gambar soal tampil jika tersedia.
    - Pilihan jawaban tersimpan instan ke `localStorage` (tetap lancar dikerjakan saat offline) dan disinkronkan ke server saat online.
 4. **Langkah 4: Mengumpulkan Lembar Jawaban**
    - Siswa menekan **"Kumpulkan Tes"**.
@@ -145,7 +145,7 @@ Identitas visual mengadopsi warna asli logo resmi **Up Speaking Learning Centre*
      - Nama Lengkap Tutor
      - Email Tutor
      - Password Sementara
-     - Pilihan Jenjang: `Elementary` atau `High School`
+     - Pilihan Jenjang: SD, SMP, SMA, atau UMUM
    - Klik **"Simpan Akun Tutor"** $\rightarrow$ Akun otomatis terdaftar di sistem dan siap digunakan login oleh pengajar bersangkutan.
 4. **Langkah 4: Mengelola Siswa & Soft Reset (`SCR-007`)**
    - Admin membuka menu **Kelola Siswa**. Tombol **"Reset Tes"** aktif untuk siswa yang bermasalah. Klik reset mengarsipkan sesi lama (`RESET`) dan menerbitkan sesi baru yang bersih (`NOT_STARTED`).
@@ -159,7 +159,7 @@ Identitas visual mengadopsi warna asli logo resmi **Up Speaking Learning Centre*
    - Tutor login menggunakan akun yang telah dibuatkan oleh Admin $\rightarrow$ Masuk ke Tutor Dashboard (`SCR-010`) sesuai jenjangnya.
 2. **Langkah 2: Meninjau dan Menilai Siswa (`SCR-011`)**
    - Tutor membuka menu **Penilaian Siswa** $\rightarrow$ Memilih siswa pada tab **"Perlu Dinilai"**.
-   - Modal peninjauan menampilkan ringkasan profil siswa, skor objektif (%), peninjauan rincian butir soal melalui drawer lipat (*collapsible*), dan 3 card pilihan level final (*Beginner, Intermediate, Advanced*) dengan rentang acuan ringkas.
+   - Modal peninjauan menampilkan profil siswa, skor objektif, rincian jawaban, dan pilihan level dari `placement_levels` yang sesuai jenjang siswa. Jika evaluasi sudah ada, level tersimpan terpilih otomatis saat modal dibuka.
    - Tutor menetapkan level final resmi secara mandiri dan menyimpan keputusan $\rightarrow$ Status menjadi `Finalized`.
 3. **Langkah 3: Ekspor Laporan Jenjang (`SCR-012`)**
    - Tutor mengunduh laporan rekapitulasi hasil jenjang binaannya ke format **Excel (.xlsx)** atau **PDF (.pdf)**.
@@ -171,7 +171,7 @@ Identitas visual mengadopsi warna asli logo resmi **Up Speaking Learning Centre*
 ### 8.1 Layar Siswa (Student UI)
 - `SCR-001`: Student Landing & Guidance (Hero dengan Maskot Interaktif Beranimasi & Balon Dialog Sentuh, Panduan 4 Poin, Tombol Mulai Tes, Auto-redirect).
 - `SCR-002`: Student Login Modal (Form Nama Lengkap & No HP).
-- `SCR-003`: Student Test Sheet (Topbar sticky: Timer Elapsed `CMP-003`, Status Koneksi `CMP-004`; Kolom Kiri: Soal Aktif & Opsi Dinamis `CMP-002`; Kolom Kanan: Palet Soal `CMP-001`).
+- `SCR-003`: Student Test Sheet (Topbar sticky: hitung mundur `CMP-003`, Status Koneksi `CMP-004`; konten soal/gambar & opsi teks `CMP-002`; palet soal `CMP-001`).
 - `SCR-004`: Student Result & Summary (Konfirmasi Selesai & Kartu Level Resmi jika sudah final).
 
 ### 8.2 Layar Staf (Admin & Tutor UI)
@@ -183,14 +183,15 @@ Identitas visual mengadopsi warna asli logo resmi **Up Speaking Learning Centre*
   - Pendaftaran siswa, tabel status, dan tombol `Reset Tes`.
 - **`SCR-014`: Admin Kelola Tutor (Manajemen Akun Pengajar):**
   - Action Bar: Tombol `+ Tambah Akun Tutor`.
-  - Modal Form: Nama Lengkap, Email, Password Sementara, Pilihan Jenjang (`Elementary` / `High School`).
+  - Modal Form: Nama Lengkap, Email, Password Sementara, Pilihan Jenjang (SD / SMP / SMA / UMUM).
   - Tabel Tutor: Nama, Email, Jenjang Pengampu, Tanggal Dibuat, Aksi.
 - **`SCR-008`: Admin Hasil & Laporan:** Rekap nilai & Tombol Export Excel / PDF.
-- **`SCR-009`: Admin Bank Soal:** CRUD soal dinamis (min 2, max 5 opsi) seluruh jenjang.
+- **`SCR-009`: Admin Bank Soal:** CRUD soal 2–5 opsi untuk seluruh jenjang; form menyediakan pratinjau gambar yang bisa dihapus atau diganti.
 - **`SCR-010`: Tutor Dashboard:** Metrik evaluasi jenjang binaan & Aksi Cepat.
 - **`SCR-011`: Tutor Penilaian Siswa:** Tabel review, modal evaluasi ringkas `CMP-007` dengan peninjauan lembar jawaban siswa (*collapsible drawer*), penetapan level resmi mandiri tanpa input catatan berlebih.
 - **`SCR-012`: Tutor Laporan & Rekap:** Rekap nilai jenjang & Tombol Export Excel / PDF.
-- **`SCR-013`: Tutor Bank Soal:** CRUD soal khusus jenjang yang diampu tutor.
+- **`SCR-013`: Tutor Bank Soal:** CRUD soal khusus jenjang tutor. Jenjang pada form mengikuti akun tutor dan tidak dapat dipilih manual.
+  - Unggahan gambar opsional mendukung JPG, PNG, atau WebP hingga 2 MB; gambar tampil pada lembar tes siswa.
 
 ---
 
@@ -205,13 +206,13 @@ Identitas visual mengadopsi warna asli logo resmi **Up Speaking Learning Centre*
 | **FR-005** | Penyimpanan sesi lokal (`localStorage`) | State recovery pada `SCR-003` & Auto-redirect instan pada `SCR-001` |
 | **FR-006** | Pengambilalihan sesi di HP baru | Pesan peringatan logout otomatis pada perangkat lama |
 | **FR-007** | Pengerjaan offline & auto-sync | Indikator `CMP-004` & banner offline pada `SCR-003` |
-| **FR-008** | Timer hitung maju (*elapsed timer*) | Komponen `CMP-003` sticky di header `SCR-003` |
+| **FR-008** | Timer hitung mundur berbasis `expires_at` | Komponen `CMP-003` sticky di header `SCR-003` |
 | **FR-009** | Validasi online saat submit tes | Guard modal submit pada `SCR-003` |
 | **FR-010** | Soft reset sesi tes siswa oleh Admin | Tombol & Modal konfirmasi reset pada `SCR-007` |
 | **FR-011** | Opsi dinamis 2 s/d 5 pilihan per soal | Form modal dinamis (min 2, max 5) pada `SCR-009`/`013` & render di `SCR-003` |
 | **FR-012** | Semua soal aktif di bank soal diujikan | Pemuatan seluruh array soal aktif di `SCR-003` |
 | **FR-013** | Filter siswa Perlu Dinilai vs Selesai | Tab filter status pada `SCR-011` |
-| **FR-014** | Acuan panduan nilai lembaga di Tutor | Tampilan rentang acuan pada card pilihan level modal penilaian `SCR-011` |
+| **FR-014** | Pilihan level sesuai jenjang siswa | Opsi dari `placement_levels`; level tersimpan dipilih otomatis saat evaluasi dibuka kembali |
 | **FR-015** | Penetapan level final resmi oleh Tutor | Form penetapan level mandiri dengan peninjauan butir soal pada modal `CMP-007` (`SCR-011`) |
 | **FR-016** | Ekspor laporan ke Excel & PDF | Tombol ekspor pada `SCR-008` (Admin) & `SCR-012` (Tutor) |
 | **FR-017** | Admin mendaftarkan akun Tutor baru | Layar `SCR-014` (Admin Kelola Tutor) & Quick Action `SCR-006` |

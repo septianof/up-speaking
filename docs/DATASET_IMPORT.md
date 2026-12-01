@@ -2,6 +2,8 @@
 
 Gunakan skrip berikut untuk mengembalikan database uji ke baseline placement test. Skrip mengambil hanya data yang dipakai aplikasi dari CSV di `docs/dataset`: teks soal, jenjang, opsi jawaban, kunci, dan gambar. Kolom `skill`, `indicator`, `level`, dan metadata lain tidak diimpor.
 
+Baseline awal telah diterapkan dan diverifikasi pada project uji pada 1 Desember 2026. Jalankan skrip lagi hanya jika ingin membuang data QA setelah itu dan mengembalikan database ke baseline.
+
 ## Isi baseline
 
 - SD: 40 soal
