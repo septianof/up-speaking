@@ -1,6 +1,7 @@
 # Up Speaking — Placement Test System 🎓
 
-> Sistem Tes Penempatan Daring & Portal Evaluasi Pengajar Berbasis Web untuk Lembaga Kursus Bahasa Inggris **Up Speaking** (Jenjang Elementary & High School).
+Keputusan kebutuhan terbaru (empat jenjang, level per jenjang, gambar soal, dan timer) ada di [Pembaruan Kebutuhan Placement Test](docs/STAKEHOLDER_REQUIREMENTS_UPDATE.md), yang menggantikan bagian spesifikasi lama yang bertentangan.
+> Sistem Tes Penempatan Daring & Portal Evaluasi Pengajar Berbasis Web untuk Lembaga Kursus Bahasa Inggris **Up Speaking** (Jenjang SD, SMP, SMA, dan Umum).
 
 ![Next.js](https://img.shields.io/badge/Next.js-14.2-black?style=for-the-badge&logo=next.js)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.0-blue?style=for-the-badge&logo=typescript)
@@ -22,16 +23,16 @@
 - **Akses Cepat Tanpa Password:** Siswa masuk cukup menggunakan **Nama Lengkap** dan **Nomor WhatsApp** yang telah didaftarkan lembaga.
 - **Pengacakan Deterministik (Fisher-Yates Shuffling):** Seluruh butir soal aktif dan opsi jawaban diacak secara adil per sesi siswa, mencegah potensi kecurangan antar-peserta.
 - **Offline-Tolerant Engine (`useOfflineSync`):** Jawaban otomatis tersimpan instan ke `localStorage` saat koneksi terputus dan otomatis disinkronkan (*auto-sync*) ke database saat internet pulih.
-- **Elapsed Timer (Count-Up):** Timer berjalan hitung maju berbasis waktu server — bebas stres tanpa penghitung mundur (*no countdown kick*) yang mematikan tes secara mendadak.
+- **Timer Tes:** Timer hitung mundur berdasarkan waktu kedaluwarsa sesi di server. Waktu tetap berjalan saat siswa meninggalkan halaman; setelah batas waktu, sistem menyelesaikan tes otomatis.
 - **Device Takeover Guard:** Validasi token perangkat aktif mencegah pengerjaan ganda di dua gawai secara bersamaan.
 - **Desain Ramah Anak:** Tipografi bulat (`Nunito`), palet warna ceria (Sky Blue, Sun Yellow, Mint Green), navigasi palet soal visual, dan konfirmasi submit yang komunikatif.
 
 ### 👨‍🏫 2. Portal Staf & Pengajar (Staff & Tutor Management)
 - **Smart Redirect (`/staff`):** Akses cepat yang otomatis mengarahkan staf ke halaman login atau dashboard spesifik sesuai peran (*Admin* vs *Tutor*).
 - **Dashboard Admin:** Pemantauan metrik peserta secara real-time, pendaftaran siswa baru, manajemen akun tutor, dan penelusuran aktivitas sesi.
-- **Dashboard Tutor Berdasarkan Jenjang:** Pemisahan akses ketat (*Role-Based Access Control*) antara Tutor Elementary dan High School.
+- **Dashboard Tutor Berdasarkan Jenjang:** Akses server dibatasi sesuai jenjang akun tutor: SD, SMP, SMA, atau UMUM.
 - **Bank Soal Dinamis:** Pengelolaan butir soal interaktif dengan opsi jawaban fleksibel (2 hingga 5 opsi) dan penetapan kunci jawaban instan.
-- **Lembar Penilaian & Evaluasi Terpadu:** Tutor dapat memeriksa lembar jawaban siswa secara mendalam, mencocokkan acuan skor lembaga, dan menetapkan level final (*Beginner*, *Intermediate*, *Advanced*) disertai catatan pembinaan.
+- **Lembar Penilaian & Evaluasi Terpadu:** Tutor meninjau skor dan lembar jawaban, lalu memilih level final dari daftar level jenjang siswa.
 - **Ekspor Dokumen Resmi:** Cetak laporan rekapitulasi penempatan ke dalam format **Excel (`.xlsx`)** dan dokumen cetak **PDF (`.pdf`)** berstandar resmi lembaga.
 - **Soft Reset Sesi (Audit Trail):** Admin dapat mereset sesi siswa yang terkendala teknis dengan tetap menjaga arsip riwayat pengerjaan sebelumnya.
 
@@ -75,9 +76,8 @@ up-speaking/
 │   ├── lib/                  # Utilitas (Supabase Client, Shuffling, Ekspor)
 │   └── types/                # TypeScript Interfaces & Supabase Types
 ├── supabase/                 # Skrip Database & Migrasi
-│   ├── schema.sql            # Skema Tabel Relasional DDL
-│   ├── seed.sql              # Bank Soal Resmi (20 Butir Soal + Kunci)
-│   └── reset_test_data.sql   # Skrip Pembersih Data Uji Coba Pasca Testing
+│   ├── migrations/           # Migrasi skema Supabase
+│   └── seed.sql              # Tidak membuat data operasional
 └── tests/                    # Pengujian Otomatis (Unit Testing)
 ```
 
@@ -113,8 +113,8 @@ NEXT_PUBLIC_APP_URL="http://localhost:3000"
 ### 4. Menyiapkan Basis Data (Supabase)
 1. Buka **Supabase Dashboard** di proyek Anda.
 2. Masuk ke menu **SQL Editor**.
-3. Jalankan skrip DDL dari file [`supabase/schema.sql`](file:///D:/SeptianoF/Projects/Learning/up-speaking/supabase/schema.sql).
-4. Jalankan seeder bank soal dari file [`supabase/seed.sql`](file:///D:/SeptianoF/Projects/Learning/up-speaking/supabase/seed.sql).
+3. Terapkan migrasi Supabase secara berurutan pada database uji yang benar. Migrasi `20261130010000_four_level_placement_test.sql` menghapus data dummy dan akun tutor, mempertahankan Admin, lalu menyiapkan empat jenjang, level, dan bucket gambar.
+4. `supabase/seed.sql` tidak membuat data operasional. Untuk mengisi atau memulihkan 140 soal baseline dan 13 gambar, ikuti [panduan reset dan impor dataset](docs/DATASET_IMPORT.md).
 
 ### 5. Menjalankan Server Pengembangan
 ```bash
@@ -135,12 +135,9 @@ Untuk masuk ke portal staf pertama kali:
 
 ---
 
-## 🧹 Cara Reset Data Dummy Setelah Sesi Uji Coba
+## 🧹 Reset Database Uji ke Baseline
 
-Jika teman kelompok atau pihak penguji selesai mencoba sistem dan ingin membersihkan seluruh data coba-coba agar database kembali bersih sebelum digunakan siswa asli:
-1. Buka **Supabase Dashboard → SQL Editor**.
-2. Salin dan jalankan seluruh isi file [`supabase/reset_test_data.sql`](file:///D:/SeptianoF/Projects/Learning/up-speaking/supabase/reset_test_data.sql).
-3. **Hasil:** Seluruh data siswa uji coba terhapus bersih ke `0`, sementara **Bank Soal (20 butir) & Akun Admin tetap aman 100%**.
+Gunakan [panduan reset dan impor dataset](docs/DATASET_IMPORT.md) untuk mengembalikan database uji ke baseline. Proses ini menghapus data QA siswa/tutor/tes, mempertahankan satu akun Admin dan level penempatan, lalu mengisi kembali 140 soal serta 13 gambar.
 
 ---
 

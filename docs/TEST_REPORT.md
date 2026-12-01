@@ -1,8 +1,30 @@
 # Laporan Pengujian Sistem (Test Report & Black Box Matrix)
+
+> **Catatan cakupan:** Matriks dan hasil PASS di bawah adalah laporan historis pengujian versi awal bertanggal 14 Oktober 2026. Itu bukan bukti bahwa seluruh kebutuhan empat jenjang/timer terbaru sudah lulus. Acuan terbaru ada di [kebutuhan stakeholder](STAKEHOLDER_REQUIREMENTS_UPDATE.md).
+
 **Proyek:** Up Speaking Placement Test System  
 **Dokumen Referensi:** `docs/PRD.md`, `docs/TECHNICAL_SPEC.md`, `docs/TASK_BREAKDOWN.md`  
-**Tanggal Pengujian:** 14 Oktober 2026  
-**Status Keseluruhan:** **100% PASS (Lulus Seluruh Pengujian)**
+**Tanggal Laporan Historis:** 14 Oktober 2026
+**Status Keseluruhan:** Hasil pada bagian historis berlaku hanya untuk cakupan dan versi yang diuji saat itu.
+
+## Status Verifikasi Kebutuhan Terbaru
+
+### UAT manual yang dilaporkan stakeholder
+- Admin: tambah, edit, dan hapus siswa serta tutor; reset sesi juga dilaporkan aman.
+- Bank soal: tambah/edit/hapus; pratinjau gambar, mengganti gambar, dan penghapusan gambar dari Storage dilaporkan berjalan.
+- Siswa: mulai dan kumpulkan tes; gambar tampil pada soal.
+- Tutor: pembatasan jenjang, evaluasi termasuk membuka ulang evaluasi, laporan, dan mode offline dilaporkan berjalan.
+
+### Pemeriksaan data yang dijalankan
+- Project Supabase uji: 140 soal (SD 40, SMP 30, SMA 30, UMUM 40), 520 opsi, 13 gambar tertaut pada soal SD, satu Admin, dan 17 level penempatan.
+- Seluruh gambar baseline merespons melalui URL publik. Saat impor diverifikasi, data siswa, tutor, sesi, respons, dan evaluasi kosong.
+
+### Belum terverifikasi secara memadai pada versi lokal saat ini
+- Sesi melewati batas waktu ketika halaman ditutup, lalu otomatis diselesaikan saat siswa kembali.
+- Sinkronisasi jawaban offline yang tiba setelah batas waktu tetapi masih di dalam masa toleransi.
+- Build produksi dan pengujian otomatis setelah perubahan empat jenjang serta impor dataset.
+
+Hasil UAT di atas adalah laporan stakeholder, bukan pengujian yang dijalankan ulang oleh laporan ini. Jangan menyebut cakupan versi terbaru “100% lulus” sampai skenario yang belum terverifikasi diuji.
 
 ---
 
@@ -110,10 +132,9 @@ Selain pengujian fungsional standar, dilakukan 4 skenario uji ketahanan:
 
 ## 5. Kesimpulan & Rekomendasi Kesiapan Rilis
 
-Berdasarkan hasil pengujian komprehensif di atas:
-- **Unit Test Algoritma & Keamanan:** 14/14 Lulus (100% Pass) mencakup keacakan Fisher-Yates, token HMAC-SHA256, rate limiter, isolasi peran RBAC, dan guard proteksi Opsi A akun staf.
-- **Black Box Testing:** 17/17 Kebutuhan Fungsional PRD berstatus Lulus (100% Pass).
-- **Integritas Build Produksi:** `npm run build` menghasilkan **Exit Code 0** tanpa peringatan linting atau tipe data.
+Ringkasan berikut hanya mengulang catatan laporan pengujian versi awal; hasilnya belum dijalankan ulang terhadap persyaratan empat jenjang:
+- Laporan lama mencatat 14/14 unit test keamanan dan algoritma lulus.
+- Laporan lama mencatat 17/17 kebutuhan fungsional lulus.
+- Laporan lama mencatat build produksi berhasil.
 
-> [!NOTE]
-> Sistem dinyatakan **Siap dan Memenuhi Syarat (*Production-Ready*)** untuk rilis dan deployment ke Vercel dengan proteksi keamanan aktif.
+Catatan ini **bukan pernyataan production-ready**. Lihat bagian “Status Verifikasi Kebutuhan Terbaru” di awal dokumen untuk hasil manual yang dilaporkan, pemeriksaan data yang dijalankan, dan skenario yang masih perlu diuji.

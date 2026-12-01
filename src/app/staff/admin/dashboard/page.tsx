@@ -266,7 +266,7 @@ export default function AdminDashboardPage() {
                     </td>
                     <td className="py-3 px-4 whitespace-nowrap">
                       <span className="text-xs font-medium text-text-muted whitespace-nowrap">
-                        {std.targetLevel === "ELEMENTARY" ? "Elementary" : "High School"}
+                        {std.targetLevel}
                       </span>
                     </td>
                     <td className="py-3 px-4 whitespace-nowrap">

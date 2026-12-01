@@ -66,7 +66,7 @@ export function exportReportsToPdf(
         : "-";
 
     const jenjangFormatted =
-      item.targetLevel === "ELEMENTARY" ? "Elementary" : "High School";
+      item.targetLevel;
 
     const skorFormatted =
       item.scorePercentage !== null && item.scorePercentage !== undefined

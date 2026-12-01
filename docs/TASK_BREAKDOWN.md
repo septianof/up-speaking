@@ -1,5 +1,6 @@
 # Task Breakdown
 
+> **Catatan cakupan:** `TASK-001`–`TASK-020` adalah rencana historis untuk versi awal. Perubahan kebutuhan setelah itu dan status implementasi terkini dicatat pada tabel tindak lanjut di bawah; keputusan jenjang, role, level, dan timer mengikuti [kebutuhan stakeholder](STAKEHOLDER_REQUIREMENTS_UPDATE.md).
 ## 1. Project and Artifact Context
 - **Project Title:** Rancang Bangun Sistem Informasi Tes Penempatan Berbasis Web Menggunakan Algoritma Fisher-Yates Shuffle (Studi Kasus: Up Speaking Learning Centre)
 - **Product Name:** Up Speaking Placement Test System
@@ -62,6 +63,13 @@ Tabel berikut menjadi acuan utama bagi AI Coding Agent dan pengembang manusia un
 | **`TASK-018`** | Generator Ekspor Excel & PDF | Fase 5 | `Done` | 2026-10-14 | Pustaka SheetJS & jsPDF terintegrasi pada laporan Admin & Tutor |
 | **`TASK-019`** | Unit Testing Fisher-Yates & Black Box Testing | Fase 6 | `Done` | 2026-10-14 | Vitest 6/6 test lulus (100% pass) & TEST_REPORT.md FR-001–017 lengkap |
 | **`TASK-020`** | Konfigurasi Produksi & Deployment Vercel | Fase 6 | `Done` | 2026-10-14 | Vercel production deployment sukses, Auto CI/CD GitHub terhubung |
+
+### Tindak Lanjut Setelah Perubahan Kebutuhan
+
+| Task ID | Nama Tugas / Ruang Lingkup | Status | Tanggal | Verifikasi / Bukti |
+| :--- | :--- | :--- | :--- | :--- |
+| `TASK-021` | Impor dan reset berulang baseline dataset placement test | `Done` | 2026-12-01 | 140 soal, 520 opsi, 13 gambar publik; 1 Admin dan 17 level dipertahankan pada database uji. |
+| `TASK-022` | Sinkronisasi PRD, Technical Spec, UI/UX, Task Breakdown, Test Report, README, dan panduan impor | `Done` | 2026-12-01 | Dokumen diperbarui dan diperiksa untuk istilah rancangan lama yang berkonflik. |
 
 ---
 

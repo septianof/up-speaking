@@ -99,22 +99,12 @@ export default function ResultPage() {
   const isFinalized = (session.status === "FINALIZED" || session.status === "COMPLETED") && !!session.finalLevel;
 
   // Level configuration
-  const levelConfig = {
-    BEGINNER: {
-      title: "Beginner Level",
-      color: "border-sun-300 bg-sun-50 text-amber-900",
-    },
-    INTERMEDIATE: {
-      title: "Intermediate Level",
-      color: "border-primary-200 bg-primary-50 text-primary-950",
-    },
-    ADVANCED: {
-      title: "Advanced Level",
-      color: "border-mint-300 bg-mint-50 text-mint-950",
-    },
-  };
-
-  const activeLevel = session.finalLevel ? levelConfig[session.finalLevel] : null;
+  const activeLevel = session.finalLevel
+    ? {
+        title: session.finalLevel,
+        color: "border-primary-200 bg-primary-50 text-primary-950",
+      }
+    : null;
 
   const formatElapsed = (totalSeconds: number) => {
     const mins = Math.floor(totalSeconds / 60);
@@ -219,7 +209,7 @@ export default function ResultPage() {
             >
               <span className="text-text-muted">Jenjang</span>
               <span className="font-bold text-text-primary">
-                {session.targetLevel === "ELEMENTARY" ? "Elementary" : "High School"}
+                {session.targetLevel}
               </span>
             </motion.div>
 

@@ -7,6 +7,7 @@ import {
   verifyStudentToken,
   STUDENT_TOKEN_COOKIE_NAME,
 } from '@/lib/student-token'
+import { finalizeSessionFromStoredResponses, isPastSessionGrace } from '@/lib/test-session'
 
 export const dynamic = 'force-dynamic'
 export const fetchCache = 'force-no-store'
@@ -68,6 +69,7 @@ export async function GET(request: Request) {
       .select(`
         id,
         started_at,
+        expires_at,
         submitted_at,
         elapsed_seconds,
         score_percentage,
@@ -80,7 +82,8 @@ export async function GET(request: Request) {
         ),
         placement_evaluations (
           id,
-          assigned_level,
+          level_id,
+          placement_levels ( level_name ),
           tutor_notes,
           finalized_at
         )
@@ -131,6 +134,12 @@ export async function GET(request: Request) {
       )
     }
 
+    if (session.status === 'IN_PROGRESS' && isPastSessionGrace(session.expires_at)) {
+      await finalizeSessionFromStoredResponses(session.id)
+      const { data: completed } = await supabase.from('test_sessions').select('status, score_percentage, elapsed_seconds, submitted_at').eq('id', session.id).single()
+      if (completed) Object.assign(session, completed)
+    }
+
     if (session.status === 'IN_PROGRESS') {
       return NextResponse.json(
         {
@@ -151,7 +160,8 @@ export async function GET(request: Request) {
 
     interface EvalResultItem {
       id: string
-      assigned_level: string
+      level_id: string
+      placement_levels: { level_name: string } | { level_name: string }[]
       tutor_notes: string | null
       finalized_at: string
     }
@@ -179,7 +189,7 @@ export async function GET(request: Request) {
         evaluation: evaluationData
           ? {
               id: evaluationData.id,
-              assignedLevel: evaluationData.assigned_level,
+              assignedLevel: normalizeSingleRelation(evaluationData.placement_levels)?.level_name,
               tutorNotes: evaluationData.tutor_notes,
               finalizedAt: evaluationData.finalized_at,
             }

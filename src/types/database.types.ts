@@ -14,30 +14,37 @@ export type Database = {
     Tables: {
       placement_evaluations: {
         Row: {
-          assigned_level: string
           finalized_at: string
           id: string
+          level_id: string
           session_id: string
           tutor_id: string
           tutor_notes: string | null
         }
         Insert: {
-          assigned_level: string
           finalized_at?: string
           id?: string
+          level_id: string
           session_id: string
           tutor_id: string
           tutor_notes?: string | null
         }
         Update: {
-          assigned_level?: string
           finalized_at?: string
           id?: string
+          level_id?: string
           session_id?: string
           tutor_id?: string
           tutor_notes?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "placement_evaluations_level_id_fkey"
+            columns: ["level_id"]
+            isOneToOne: false
+            referencedRelation: "placement_levels"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "placement_evaluations_session_id_fkey"
             columns: ["session_id"]
@@ -78,6 +85,27 @@ export type Database = {
         }
         Relationships: []
       }
+      placement_levels: {
+        Row: {
+          id: string
+          level_name: string
+          sort_order: number
+          target_level: string
+        }
+        Insert: {
+          id?: string
+          level_name: string
+          sort_order: number
+          target_level: string
+        }
+        Update: {
+          id?: string
+          level_name?: string
+          sort_order?: number
+          target_level?: string
+        }
+        Relationships: []
+      }
       question_options: {
         Row: {
           id: string
@@ -115,6 +143,7 @@ export type Database = {
           created_at: string
           created_by: string | null
           id: string
+          image_url: string | null
           is_active: boolean
           question_text: string
           target_level: string
@@ -123,6 +152,7 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           id?: string
+          image_url?: string | null
           is_active?: boolean
           question_text: string
           target_level: string
@@ -131,6 +161,7 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           id?: string
+          image_url?: string | null
           is_active?: boolean
           question_text?: string
           target_level?: string
@@ -223,6 +254,7 @@ export type Database = {
           created_at: string
           device_token: string
           elapsed_seconds: number
+          expires_at: string
           id: string
           score_percentage: number
           started_at: string
@@ -234,6 +266,7 @@ export type Database = {
           created_at?: string
           device_token: string
           elapsed_seconds?: number
+          expires_at: string
           id?: string
           score_percentage?: number
           started_at?: string
@@ -245,6 +278,7 @@ export type Database = {
           created_at?: string
           device_token?: string
           elapsed_seconds?: number
+          expires_at?: string
           id?: string
           score_percentage?: number
           started_at?: string

@@ -15,7 +15,7 @@ import { fetcher } from "@/lib/fetcher";
 
 export default function TutorReportsPage() {
   const staff = getActiveStaff();
-  const tutorLevel: TargetLevel = staff?.targetLevel || "ELEMENTARY";
+  const tutorLevel: TargetLevel = staff?.targetLevel || "SD";
 
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedFinalLevel, setSelectedFinalLevel] = useState<string>("ALL");
@@ -76,17 +76,17 @@ export default function TutorReportsPage() {
   }, [filteredReports]);
 
   const handleExportExcel = () => {
-    const levelLabel = tutorLevel === "ELEMENTARY" ? "Elementary" : "HighSchool";
+    const levelLabel = tutorLevel;
     exportReportsToExcel(filteredReports, {
-      title: `Laporan Hasil Placement Test Siswa - Jenjang ${tutorLevel === "ELEMENTARY" ? "Elementary" : "High School"}`,
+      title: `Laporan Hasil Placement Test Siswa - Jenjang ${tutorLevel}`,
       filename: `Rekap_Placement_Test_${levelLabel}_${new Date().toISOString().slice(0, 10)}`,
     });
   };
 
   const handleExportPdf = () => {
-    const levelLabel = tutorLevel === "ELEMENTARY" ? "Elementary" : "HighSchool";
+    const levelLabel = tutorLevel;
     exportReportsToPdf(filteredReports, {
-      title: `Laporan Hasil Placement Test Siswa - Jenjang ${tutorLevel === "ELEMENTARY" ? "Elementary" : "High School"}`,
+      title: `Laporan Hasil Placement Test Siswa - Jenjang ${tutorLevel}`,
       filename: `Rekap_Placement_Test_${levelLabel}_${new Date().toISOString().slice(0, 10)}`,
     });
   };
@@ -182,9 +182,7 @@ export default function TutorReportsPage() {
               className="w-full rounded-xl border border-surface-border bg-surface-white px-3 py-2 text-xs sm:text-sm font-medium text-text-primary focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500"
             >
               <option value="ALL">Semua Level Final</option>
-              <option value="BEGINNER">Beginner</option>
-              <option value="INTERMEDIATE">Intermediate</option>
-              <option value="ADVANCED">Advanced</option>
+              {(tutorLevel === 'SD' ? ['novice','elementary','talented','super','intersection'] : tutorLevel === 'SMP' ? ['beginners','interchange','competent'] : tutorLevel === 'SMA' ? ['Rookie','Movers','Flyers'] : ['Beginner','Elementary','Intermediate','Upper-Intermediate','Advanced','Proficiency']).map((name) => <option key={name} value={name}>{name}</option>)}
               <option value="NONE">Menunggu Penilaian</option>
             </select>
           </div>
@@ -260,13 +258,7 @@ export default function TutorReportsPage() {
                       <td className="py-3.5 px-4 text-center whitespace-nowrap">
                         {r.assignedLevel ? (
                           <Badge
-                            variant={
-                              r.assignedLevel === "ADVANCED"
-                                ? "success"
-                                : r.assignedLevel === "INTERMEDIATE"
-                                ? "primary"
-                                : "warning"
-                            }
+                            variant="primary"
                             size="sm"
                           >
                             {r.assignedLevel}

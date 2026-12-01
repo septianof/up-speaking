@@ -6,6 +6,7 @@ import {
   STUDENT_TOKEN_COOKIE_NAME,
 } from '@/lib/student-token'
 import { checkRateLimit, getClientIp } from '@/lib/rate-limiter'
+import { finalizeSessionFromStoredResponses, isPastSessionGrace } from '@/lib/test-session'
 
 const verifySchema = z.object({
   fullName: z.string().min(2, 'Nama lengkap minimal 2 karakter'),
@@ -90,6 +91,22 @@ export async function POST(request: Request) {
         { error: 'Gagal memuat sesi tes' },
         { status: 500 }
       )
+    }
+
+    if (latestSession?.status === 'IN_PROGRESS' && isPastSessionGrace(latestSession.expires_at)) {
+      await finalizeSessionFromStoredResponses(latestSession.id)
+      const { data: completedSession, error: completedError } = await supabase
+        .from('test_sessions')
+        .select('*')
+        .eq('id', latestSession.id)
+        .single()
+      if (completedError || !completedSession) {
+        return NextResponse.json({ error: 'Gagal menyelesaikan tes yang kedaluwarsa' }, { status: 500 })
+      }
+      latestSession.status = completedSession.status
+      latestSession.score_percentage = completedSession.score_percentage
+      latestSession.elapsed_seconds = completedSession.elapsed_seconds
+      latestSession.submitted_at = completedSession.submitted_at
     }
 
     const hasActiveSession =

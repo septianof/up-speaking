@@ -104,16 +104,16 @@ export default function AdminTutorsPage() {
   };
 
   const getLevelBadge = (level: TargetLevel) => {
-    if (level === "ELEMENTARY") {
+    if (level === "SD") {
       return (
         <span className="inline-flex items-center text-xs font-medium text-primary-700 bg-primary-50 px-2 py-0.5 rounded border border-primary-100 whitespace-nowrap">
-          Elementary
+          {level}
         </span>
       );
     }
     return (
       <span className="inline-flex items-center text-xs font-medium text-text-secondary bg-surface-subtle px-2 py-0.5 rounded border border-surface-border whitespace-nowrap">
-        High School
+        {level}
       </span>
     );
   };
@@ -193,8 +193,7 @@ export default function AdminTutorsPage() {
               className="w-full rounded-xl border border-surface-border bg-surface-white px-3 py-2 text-xs sm:text-sm font-medium text-text-primary focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500"
             >
               <option value="ALL">Semua Jenjang Pengampu</option>
-              <option value="ELEMENTARY">Elementary</option>
-              <option value="HIGH_SCHOOL">High School</option>
+              <option value="SD">SD</option><option value="SMP">SMP</option><option value="SMA">SMA</option><option value="UMUM">Umum</option>
             </select>
           </div>
         </div>
@@ -226,7 +225,7 @@ export default function AdminTutorsPage() {
                   <td colSpan={6} className="py-12 text-center text-text-muted">
                     <GraduationCap className="h-8 w-8 mx-auto mb-2 opacity-30" />
                     <p className="font-semibold text-text-primary text-sm mb-1">Belum ada akun tutor terdaftar.</p>
-                    <p className="text-xs text-text-muted mb-4">Daftarkan akun pengajar baru untuk jenjang Elementary atau High School.</p>
+                    <p className="text-xs text-text-muted mb-4">Daftarkan akun pengajar baru untuk salah satu dari empat jenjang.</p>
                     <Button
                       type="button"
                       variant="primary"

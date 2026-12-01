@@ -31,7 +31,7 @@ export async function GET() {
           created_at,
           submitted_at,
           placement_evaluations (
-            assigned_level,
+            placement_levels ( level_name ),
             finalized_at
           )
         )
@@ -53,7 +53,7 @@ export async function GET() {
     let notStartedCount = 0
 
     interface EvalItem {
-      assigned_level: string
+      placement_levels: { level_name: string } | { level_name: string }[]
       finalized_at: string
     }
 
@@ -95,7 +95,7 @@ export async function GET() {
           studentName: st.full_name,
           targetLevel: st.target_level,
           type: 'STARTED',
-          message: `${st.full_name} memulai pengerjaan tes ${st.target_level === 'ELEMENTARY' ? 'Elementary' : 'High School'}`,
+          message: `${st.full_name} memulai pengerjaan tes ${st.target_level}`,
           timestamp: latestSession.created_at,
         })
       } else if (latestSession.status === 'COMPLETED') {
@@ -118,7 +118,7 @@ export async function GET() {
           studentName: st.full_name,
           targetLevel: st.target_level,
           type: 'FINALIZED',
-          message: `Tutor menetapkan level ${evalData?.assigned_level || 'Siswa'} untuk ${st.full_name}`,
+          message: `Tutor menetapkan level ${normalizeSingleRelation(evalData?.placement_levels)?.level_name || 'Siswa'} untuk ${st.full_name}`,
           timestamp: evalData?.finalized_at || latestSession.created_at,
         })
       }

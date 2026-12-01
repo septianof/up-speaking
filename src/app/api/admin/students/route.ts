@@ -36,7 +36,7 @@ const createStudentSchema = z.object({
     .min(2, 'Nama lengkap minimal 2 karakter')
     .max(150, 'Nama terlalu panjang'),
   phoneNumber: phoneSchema,
-  targetLevel: z.enum(['ELEMENTARY', 'HIGH_SCHOOL']),
+  targetLevel: z.enum(['SD', 'SMP', 'SMA', 'UMUM']),
 })
 
 const updateStudentSchema = z.object({
@@ -46,7 +46,7 @@ const updateStudentSchema = z.object({
     .min(2, 'Nama lengkap minimal 2 karakter')
     .max(150, 'Nama terlalu panjang'),
   phoneNumber: phoneSchema,
-  targetLevel: z.enum(['ELEMENTARY', 'HIGH_SCHOOL']),
+  targetLevel: z.enum(['SD', 'SMP', 'SMA', 'UMUM']),
 })
 
 export async function GET(request: Request) {
@@ -78,7 +78,7 @@ export async function GET(request: Request) {
           started_at,
           submitted_at,
           placement_evaluations (
-            assigned_level,
+            placement_levels ( level_name ),
             finalized_at
           )
         )
@@ -112,7 +112,7 @@ export async function GET(request: Request) {
       score_percentage: number
       elapsed_seconds: number
       placement_evaluations?: Array<{
-        assigned_level: string
+        placement_levels: { level_name: string } | { level_name: string }[]
         finalized_at: string
       }>
     }
@@ -126,8 +126,8 @@ export async function GET(request: Request) {
       const latestSession = validSessions[0]
       const evalData = normalizeSingleRelation(
         latestSession?.placement_evaluations as unknown as
-          | { assigned_level: string; finalized_at: string }
-          | { assigned_level: string; finalized_at: string }[]
+          | { placement_levels: { level_name: string } | { level_name: string }[]; finalized_at: string }
+          | { placement_levels: { level_name: string } | { level_name: string }[]; finalized_at: string }[]
       )
 
       return {
@@ -140,7 +140,7 @@ export async function GET(request: Request) {
         sessionStatus: latestSession?.status || 'NOT_STARTED',
         scorePercentage: latestSession?.score_percentage ?? null,
         elapsedSeconds: latestSession?.elapsed_seconds ?? 0,
-        assignedLevel: evalData?.assigned_level || null,
+        assignedLevel: normalizeSingleRelation(evalData?.placement_levels)?.level_name || null,
         finalizedAt: evalData?.finalized_at || null,
       }
     })

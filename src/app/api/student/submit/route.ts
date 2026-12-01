@@ -8,6 +8,7 @@ import {
   verifyStudentToken,
   STUDENT_TOKEN_COOKIE_NAME,
 } from '@/lib/student-token'
+import { finalizeSessionFromStoredResponses, isPastSessionGrace } from '@/lib/test-session'
 
 const submitSchema = z.object({
   sessionId: uuidSchema('ID sesi tidak valid'),
@@ -61,7 +62,7 @@ export async function POST(request: Request) {
     // 1. Verifikasi status sesi
     const { data: session, error: sessionError } = await supabase
       .from('test_sessions')
-      .select('id, student_id, device_token, status, score_percentage, elapsed_seconds')
+      .select('id, student_id, device_token, status, score_percentage, elapsed_seconds, started_at, expires_at')
       .eq('id', sessionId)
       .single()
 
@@ -91,6 +92,17 @@ export async function POST(request: Request) {
         },
         { status: 200 }
       )
+    }
+
+    if (isPastSessionGrace(session.expires_at)) {
+      const completed = await finalizeSessionFromStoredResponses(sessionId)
+      return NextResponse.json({
+        success: true,
+        status: completed?.status || 'COMPLETED',
+        scorePercentage: completed?.score_percentage ?? session.score_percentage,
+        elapsedSeconds: completed?.elapsed_seconds ?? session.elapsed_seconds,
+        alreadyCompleted: true,
+      })
     }
 
     // Single active device check
@@ -182,7 +194,7 @@ export async function POST(request: Request) {
       .update({
         status: 'COMPLETED',
         submitted_at: new Date().toISOString(),
-        elapsed_seconds: elapsedSeconds,
+        elapsed_seconds: Math.max(0, Math.floor((Date.now() - new Date(session.started_at).getTime()) / 1000)),
         score_percentage: scorePercentage,
       })
       .eq('id', sessionId)

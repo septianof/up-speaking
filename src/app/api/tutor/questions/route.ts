@@ -2,12 +2,14 @@ import { NextResponse } from 'next/server'
 import { z } from 'zod'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { verifyStaffAuth } from '@/lib/supabase/auth-guard'
+import { deleteQuestionImage } from '@/lib/question-image-storage'
 
 export const dynamic = 'force-dynamic'
 
 const tutorQuestionSchema = z.object({
   questionText: z.string().min(5, 'Teks pertanyaan minimal 5 karakter'),
-  targetLevel: z.enum(['ELEMENTARY', 'HIGH_SCHOOL']),
+  targetLevel: z.enum(['SD', 'SMP', 'SMA', 'UMUM']),
+  imageUrl: z.string().url().nullable().optional(),
   isActive: z.boolean().default(true),
   options: z
     .array(
@@ -32,14 +34,13 @@ export async function GET(request: Request) {
     }
 
     const { searchParams } = new URL(request.url)
-    const level = searchParams.get('level') || 'ELEMENTARY'
+    const level = searchParams.get('level') || 'SD'
     const search = searchParams.get('search') || ''
 
     // SEC-002: Jika bukan Admin, paksa filter jenjang sesuai peran tutor pengampu
     let enforcedLevel = level
     if (auth.profile.role !== 'ADMIN') {
-      enforcedLevel =
-        auth.profile.role === 'TUTOR_ELEMENTARY' ? 'ELEMENTARY' : 'HIGH_SCHOOL'
+      enforcedLevel = auth.profile.role.slice(6)
     }
 
     const supabase = createAdminClient()
@@ -49,6 +50,7 @@ export async function GET(request: Request) {
       .select(`
         id,
         question_text,
+        image_url,
         target_level,
         is_active,
         created_at,
@@ -92,6 +94,7 @@ export async function GET(request: Request) {
       return {
         id: q.id,
         questionText: q.question_text,
+        imageUrl: q.image_url,
         targetLevel: q.target_level,
         isActive: q.is_active,
         createdAt: q.created_at,
@@ -133,17 +136,16 @@ export async function POST(request: Request) {
       )
     }
 
-    const { questionText, targetLevel, isActive, options } = parsed.data
+    const { questionText, targetLevel, isActive, options, imageUrl } = parsed.data
 
     if (auth.profile.role !== 'ADMIN') {
-      const allowedLevel =
-        auth.profile.role === 'TUTOR_ELEMENTARY' ? 'ELEMENTARY' : 'HIGH_SCHOOL'
+      const allowedLevel = auth.profile.role.slice(6)
 
       if (targetLevel !== allowedLevel) {
         return NextResponse.json(
           {
             error: `Akses ditolak: Anda hanya berwenang menambahkan butir soal untuk jenjang ${
-              allowedLevel === 'ELEMENTARY' ? 'Elementary' : 'High School'
+              allowedLevel
             }.`,
           },
           { status: 403 }
@@ -158,6 +160,7 @@ export async function POST(request: Request) {
       .insert({
         question_text: questionText.trim(),
         target_level: targetLevel,
+        image_url: imageUrl || null,
         is_active: isActive,
       })
       .select('*')
@@ -165,6 +168,8 @@ export async function POST(request: Request) {
 
     if (qError || !newQuestion) {
       console.error('Error creating question by tutor:', qError)
+      const imageCleanupError = await deleteQuestionImage(supabase, imageUrl)
+      if (imageCleanupError) console.error('Error cleaning up unused question image:', imageCleanupError)
       return NextResponse.json(
         { error: 'Gagal menambahkan butir soal' },
         { status: 500 }
@@ -186,6 +191,8 @@ export async function POST(request: Request) {
     if (optError) {
       console.error('Error inserting question options by tutor:', optError)
       await supabase.from('questions').delete().eq('id', newQuestion.id)
+      const imageCleanupError = await deleteQuestionImage(supabase, imageUrl)
+      if (imageCleanupError) console.error('Error cleaning up unused question image:', imageCleanupError)
       return NextResponse.json(
         { error: 'Gagal menambahkan opsi jawaban' },
         { status: 500 }

@@ -109,12 +109,12 @@ export const ResetSessionModal: React.FC<ResetSessionModalProps> = ({
               <span className="text-text-muted">Jenjang:</span>
               <span
                 className={`inline-flex items-center text-xs font-medium px-2 py-0.5 rounded border ${
-                  student.targetLevel === "ELEMENTARY"
+                  student.targetLevel === "SD"
                     ? "text-primary-700 bg-primary-50 border-primary-100"
                     : "text-text-secondary bg-surface-subtle border-surface-border"
                 }`}
               >
-                {student.targetLevel === "ELEMENTARY" ? "Elementary" : "High School"}
+                {student.targetLevel}
               </span>
             </div>
             <div className="flex items-center justify-between">

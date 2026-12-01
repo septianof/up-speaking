@@ -2,12 +2,14 @@ import { NextResponse } from 'next/server'
 import { z } from 'zod'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { verifyStaffAuth } from '@/lib/supabase/auth-guard'
+import { deleteQuestionImage } from '@/lib/question-image-storage'
 
 export const dynamic = 'force-dynamic'
 
 const questionSchema = z.object({
   questionText: z.string().min(5, 'Teks pertanyaan minimal 5 karakter'),
-  targetLevel: z.enum(['ELEMENTARY', 'HIGH_SCHOOL']),
+  targetLevel: z.enum(['SD', 'SMP', 'SMA', 'UMUM']),
+  imageUrl: z.string().url().nullable().optional(),
   isActive: z.boolean().default(true),
   options: z
     .array(
@@ -42,6 +44,7 @@ export async function GET(request: Request) {
       .select(`
         id,
         question_text,
+        image_url,
         target_level,
         is_active,
         created_at,
@@ -88,6 +91,7 @@ export async function GET(request: Request) {
       return {
         id: q.id,
         questionText: q.question_text,
+        imageUrl: q.image_url,
         targetLevel: q.target_level,
         isActive: q.is_active,
         createdAt: q.created_at,
@@ -114,7 +118,7 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   try {
-    const auth = await verifyStaffAuth(['ADMIN'])
+    const auth = await verifyStaffAuth(['ADMIN', 'TUTOR'])
     if (!auth.isAuthorized) {
       return auth.errorResponse
     }
@@ -129,7 +133,8 @@ export async function POST(request: Request) {
       )
     }
 
-    const { questionText, targetLevel, isActive, options } = parsed.data
+    const { questionText, targetLevel, isActive, options, imageUrl } = parsed.data
+    if (auth.profile.role !== 'ADMIN' && auth.profile.role.slice(6) !== targetLevel) return NextResponse.json({ error: 'Jenjang soal tidak sesuai dengan akun tutor' }, { status: 403 })
     const supabase = createAdminClient()
 
     // 1. Simpan butir soal ke tabel questions
@@ -138,6 +143,7 @@ export async function POST(request: Request) {
       .insert({
         question_text: questionText.trim(),
         target_level: targetLevel,
+        image_url: imageUrl || null,
         is_active: isActive,
       })
       .select('*')
@@ -145,6 +151,8 @@ export async function POST(request: Request) {
 
     if (qError || !newQuestion) {
       console.error('Error creating question:', qError)
+      const imageCleanupError = await deleteQuestionImage(supabase, imageUrl)
+      if (imageCleanupError) console.error('Error cleaning up unused question image:', imageCleanupError)
       return NextResponse.json(
         { error: 'Gagal menambahkan soal ke database' },
         { status: 500 }
@@ -167,6 +175,8 @@ export async function POST(request: Request) {
     if (optError) {
       console.error('Error inserting question options:', optError)
       await supabase.from('questions').delete().eq('id', newQuestion.id)
+      const imageCleanupError = await deleteQuestionImage(supabase, imageUrl)
+      if (imageCleanupError) console.error('Error cleaning up unused question image:', imageCleanupError)
       return NextResponse.json(
         { error: 'Gagal menambahkan opsi jawaban' },
         { status: 500 }
