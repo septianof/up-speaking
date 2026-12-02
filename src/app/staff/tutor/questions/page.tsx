@@ -48,8 +48,9 @@ export default function TutorQuestionsPage() {
       options: (q.options || []).map((o: ApiOption) => ({
         id: o.id,
         optionText: o.optionText,
+        isCorrect: o.isCorrect,
       })),
-      correctOptionId: q.correctOptionId,
+      correctOptionId: q.options?.find((o: ApiOption) => o.isCorrect)?.id || q.correctOptionId,
     }));
   }, [data]);
 
@@ -242,7 +243,7 @@ export default function TutorQuestionsPage() {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pl-0 sm:pl-8 pt-1">
                   {q.options.map((opt, optIdx) => {
-                    const isCorrect = q.correctOptionId === opt.id || optIdx === 0;
+                    const isCorrect = q.correctOptionId === opt.id;
 
                     return (
                       <div

@@ -56,6 +56,7 @@ export async function GET(request: Request) {
         )
       `)
       .order('created_at', { ascending: false })
+      .order('id', { ascending: true })
 
     if (level !== 'ALL') {
       query = query.eq('target_level', level)

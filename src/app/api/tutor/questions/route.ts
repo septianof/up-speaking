@@ -63,6 +63,7 @@ export async function GET(request: Request) {
       `)
       .eq('target_level', enforcedLevel)
       .order('created_at', { ascending: false })
+      .order('id', { ascending: true })
 
     if (search.trim()) {
       query = query.ilike('question_text', `%${search.trim()}%`)

@@ -26,11 +26,13 @@ export type FinalLevel = PlacementLevelName;
 export interface QuestionOption {
   id: string;
   optionText: string;
+  isCorrect?: boolean;
 }
 
 export interface ApiOption {
   id: string;
   optionText: string;
+  isCorrect: boolean;
 }
 
 export interface ApiQuestion {
