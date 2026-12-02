@@ -230,7 +230,7 @@ export async function POST(request: Request) {
 
     // 1. Buat record sesi baru
     const startedAt = new Date()
-    const durationMinutes = Number(process.env.TEST_DURATION_MINUTES || 60)
+    const durationMinutes = Number(process.env.TEST_DURATION_MINUTES || 30)
     if (!Number.isFinite(durationMinutes) || durationMinutes <= 0) {
       return NextResponse.json(
         { error: 'Konfigurasi durasi tes tidak valid' },

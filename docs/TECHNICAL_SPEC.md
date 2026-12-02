@@ -2,11 +2,11 @@
 
 > **Status:** Bagian ini mencatat arsitektur awal. Untuk kontrak sistem saat ini, ikuti ringkasan implementasi di bawah dan [keputusan stakeholder terbaru](STAKEHOLDER_REQUIREMENTS_UPDATE.md). Migrasi di `supabase/migrations` dan tipe di `src/types/database.types.ts` adalah rujukan skema aktual.
 
-### Ringkasan Implementasi Saat Ini (1 Desember 2026)
+### Ringkasan Implementasi Saat Ini (2 Desember 2026)
 - Jenjang siswa dan soal: `SD`, `SMP`, `SMA`, `UMUM`. Tutor memakai role `TUTOR_SD`, `TUTOR_SMP`, `TUTOR_SMA`, `TUTOR_UMUM`; API membatasi akses berdasarkan jenjang akun.
-- `placement_levels` menyimpan nama level per jenjang. `placement_evaluations.level_id` mereferensikan tabel itu; pilihan level saat evaluasi dibatasi ke jenjang siswa.
+- `placement_levels` menyimpan nama level per jenjang. Daftar level terbaru yang disetujui stakeholder tercatat di [keputusan stakeholder](STAKEHOLDER_REQUIREMENTS_UPDATE.md). `placement_evaluations.level_id` mereferensikan tabel itu; pilihan level saat evaluasi dibatasi ke jenjang siswa.
 - `questions.image_url` menyimpan URL gambar opsional pada bucket publik `question-images`. Unggahan menerima JPG, PNG, WebP sampai 2 MB.
-- `test_sessions.expires_at` menyimpan waktu habis berdasarkan `TEST_DURATION_MINUTES` (nilai fallback 60 menit, masih placeholder). Server menerima sinkronisasi offline sampai `OFFLINE_SYNC_GRACE_SECONDS` setelah batas waktu (fallback 120 detik), lalu menyelesaikan sesi secara otomatis saat ada akses.
+- `test_sessions.expires_at` menyimpan waktu habis berdasarkan `TEST_DURATION_MINUTES` (default 30 menit, ditetapkan stakeholder). Server menerima sinkronisasi offline sampai `OFFLINE_SYNC_GRACE_SECONDS` setelah batas waktu (fallback 120 detik), lalu menyelesaikan sesi secara otomatis saat ada akses.
 - `scripts/reset-test-baseline.mjs` adalah reset dan impor dataset uji yang berulang; tidak menjalankan migrasi dan hanya mempertahankan satu Admin serta level penempatan.
 ## 1. Document Overview
 - **Project Title:** Rancang Bangun Sistem Informasi Tes Penempatan Berbasis Web Menggunakan Algoritma Fisher-Yates Shuffle (Studi Kasus: Up Speaking Learning Centre)

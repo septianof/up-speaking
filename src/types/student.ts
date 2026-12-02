@@ -3,22 +3,23 @@ export type TargetLevel = "SD" | "SMP" | "SMA" | "UMUM";
 export type SessionStatus = "NOT_STARTED" | "IN_PROGRESS" | "COMPLETED" | "FINALIZED" | "RESET";
 
 export type PlacementLevelName =
+  | "New Star"
   | "novice"
   | "elementary"
   | "talented"
   | "super"
   | "intersection"
-  | "beginners"
+  | "Beginners"
   | "interchange"
   | "competent"
   | "Rookie"
   | "Movers"
   | "Flyers"
-  | "Beginner"
-  | "Intermediate"
-  | "Upper-Intermediate"
-  | "Advanced"
-  | "Proficiency";
+  | "Grammar"
+  | "Speaking"
+  | "Academic Speaking (Advance)"
+  | "Basic Speaking"
+  | "Academic Speaking (ESP)";
 
 /** @deprecated Prefer PlacementLevelName; names are specific to target level. */
 export type FinalLevel = PlacementLevelName;
