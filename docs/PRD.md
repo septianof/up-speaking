@@ -66,7 +66,7 @@ Up Speaking Learning Centre melayani peserta didik jenjang SD, SMP, SMA, dan UMU
   - Melakukan sinkronisasi otomatis (*auto-sync*) ke server saat koneksi internet kembali aktif.
 - **Mekanisme Soft Reset yang Aman:** Memungkinkan Admin mereset sesi tes siswa (membatalkan sesi lama sebagai arsip audit trail dan menerbitkan sesi baru yang bersih) tanpa menghapus data secara permanen.
 - **Struktur Opsi Jawaban Dinamis:** Mendukung jumlah opsi fleksibel per butir soal (misal 2 opsi A–B, 4 opsi A–D, hingga 5 opsi A–E).
-- **Batas Waktu Tes:** Durasi satu konfigurasi untuk semua jenjang melalui `TEST_DURATION_MINUTES` (fallback 60 menit sebagai placeholder, belum final). Server menyimpan `expires_at`, memberi toleransi sinkronisasi offline lewat `OFFLINE_SYNC_GRACE_SECONDS` (fallback 120 detik sebagai usulan sementara), menolak jawaban setelah toleransi, dan menyelesaikan tes otomatis saat waktu habis.
+- **Batas Waktu Tes:** Durasi resmi 30 menit untuk semua jenjang melalui `TEST_DURATION_MINUTES`. Server menyimpan `expires_at`, memberi toleransi sinkronisasi offline lewat `OFFLINE_SYNC_GRACE_SECONDS` (fallback 120 detik), menolak jawaban setelah toleransi, dan menyelesaikan tes otomatis saat waktu habis.
 - **Evaluasi Tutor:** Skor objektif dihitung sistem; tutor menetapkan level akhir dari daftar level yang sesuai dengan jenjang siswa. Level tidak dipakai bersama lintas jenjang.
 - **Export Data Ramah Pengguna:** Memfasilitasi ekspor laporan hasil tes siswa ke format **Excel (.xlsx)** dan **PDF (.pdf)** untuk Admin dan Tutor.
 

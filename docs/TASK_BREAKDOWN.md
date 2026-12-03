@@ -126,7 +126,7 @@ Tabel berikut menjadi acuan utama bagi AI Coding Agent dan pengembang manusia un
 - **Status:** `Done` (Verified 2026-10-10)
 
 #### `TASK-005`: Modal Konfirmasi Submit & Layar Selesai Siswa (`SCR-004`)
-- **Goal / Scope:** Membangun dialog konfirmasi sebelum submit (mendeteksi dan memberi peringatan jika masih ada nomor yang belum dijawab), serta halaman selesai (`SCR-004`) yang menampilkan konfirmasi bahwa tes berhasil dikumpulkan atau menampilkan kartu hasil resmi (**Beginner / Intermediate / Advanced**) jika status telah difinalisasi.
+- **Goal / Scope:** Membangun dialog konfirmasi sebelum submit (mendeteksi dan memberi peringatan jika masih ada nomor yang belum dijawab), serta halaman selesai (`SCR-004`) yang menampilkan konfirmasi bahwa tes berhasil dikumpulkan atau level hasil yang ditetapkan tutor dari daftar sesuai jenjang siswa jika status telah difinalisasi.
 - **Requirement Links:** PRD `FR-009`, `US-008`, `US-012`; UI/UX `SCR-004`, `FLOW-001`.
 - **Target Area:** `src/app/result/page.tsx`, `src/components/student/SubmitConfirmModal.tsx`.
 - **Dependencies:** `TASK-004`.
@@ -174,7 +174,7 @@ Tabel berikut menjadi acuan utama bagi AI Coding Agent dan pengembang manusia un
 - **Status:** `Done` (Verified 2026-10-11)
 
 #### `TASK-009`: Halaman Tutor Dashboard (`SCR-010`), Penilaian Siswa (`SCR-011`), & Bank Soal Tutor (`SCR-013`)
-- **Goal / Scope:** Membangun Tutor Dashboard (`SCR-010`) dengan metrik jenjang pengampu dan tombol aksi cepat. Membangun Halaman Penilaian Siswa (`SCR-011`) dengan filter tab "Perlu Dinilai" vs "Selesai Dinilai", dan Modal Peninjauan Siswa (`CMP-007`) yang menampilkan profil siswa, skor tes %, panel lipat rincian lembar jawaban siswa (soal, status benar/salah, jawaban siswa vs kunci), serta 3 card pilihan level final (*Beginner 0–59%, Intermediate 60–79%, Advanced 80–100%*). Menyediakan Halaman Bank Soal Tutor (`SCR-013`).
+- **Goal / Scope:** Membangun Tutor Dashboard (`SCR-010`) dengan metrik jenjang pengampu dan tombol aksi cepat. Membangun Halaman Penilaian Siswa (`SCR-011`) dengan filter tab "Perlu Dinilai" vs "Selesai Dinilai", dan Modal Peninjauan Siswa (`CMP-007`) yang menampilkan profil siswa, skor tes %, panel lipat rincian lembar jawaban siswa (soal, status benar/salah, jawaban siswa vs kunci), serta pilihan level dari `placement_levels` sesuai jenjang siswa tanpa ambang skor tetap. Menyediakan Halaman Bank Soal Tutor (`SCR-013`).
 - **Requirement Links:** PRD `FR-013`, `FR-014`, `FR-015`; UI/UX `SCR-010`, `SCR-011`, `SCR-013`, `CMP-007`, `FLOW-003`.
 - **Target Area:** `src/app/staff/tutor/dashboard/page.tsx`, `src/app/staff/tutor/evaluations/page.tsx`, `src/app/staff/tutor/questions/page.tsx`, `src/components/staff/EvaluationModal.tsx`.
 - **Dependencies:** `TASK-006`.

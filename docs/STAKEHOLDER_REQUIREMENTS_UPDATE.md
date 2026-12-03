@@ -2,7 +2,7 @@
 
 Dokumen ini mencatat keputusan stakeholder terbaru. Jika ada uraian rancangan lama yang belum diperbarui di PRD, Technical Spec, UI/UX Design Brief, Task Breakdown, atau Test Report, gunakan keputusan di sini sebagai acuan sampai dokumen terkait diselaraskan.
 
-**Status implementasi per 1 Desember 2026:** migrasi empat jenjang diterapkan pada project Supabase uji; baseline 140 soal dan 13 gambar telah diimpor dan diverifikasi. Perubahan kode berada di branch fitur dan PR draft.
+**Status:** baseline 140 soal dan 13 gambar telah diimpor dan diverifikasi pada project Supabase uji. Pada 2 Desember 2026, stakeholder menetapkan daftar level terbaru dan durasi tes 30 menit; migrasi serta pembaruan konfigurasi untuk keputusan ini berada di branch fitur dan belum diterapkan ke database.
 
 ## Jenjang dan role
 
@@ -17,10 +17,10 @@ Level disimpan di `placement_levels` (`id`, `target_level`, `level_name`, `sort_
 
 | Jenjang | Level (urut terendah ke tertinggi) |
 | --- | --- |
-| SD | novice, elementary, talented, super, intersection |
-| SMP | beginners, interchange, competent |
-| SMA | Rookie, Movers, Flyers |
-| UMUM | Beginner, Elementary, Intermediate, Upper-Intermediate, Advanced, Proficiency |
+| SD | New Star, novice, elementary, talented, super, intersection |
+| SMP | Beginners, interchange, competent |
+| SMA | Rookie, Movers, Flyers, Grammar, Speaking, Academic Speaking (Advance) |
+| UMUM | Basic Speaking, Academic Speaking (ESP) |
 
 ## Soal dan gambar
 
@@ -32,7 +32,7 @@ Level disimpan di `placement_levels` (`id`, `target_level`, `level_name`, `sort_
 
 ## Waktu dan penyelesaian
 
-- Durasi sementara yang dapat diatur melalui `TEST_DURATION_MINUTES` adalah **60 menit (PLACEHOLDER, belum disetujui stakeholder sebagai durasi final)**.
+- Durasi tes yang dapat diatur melalui `TEST_DURATION_MINUTES` adalah **30 menit untuk semua jenjang** (ditetapkan stakeholder pada 2 Desember 2026).
 - `test_sessions.expires_at` diset ketika sesi dibuat: `started_at + durasi`.
 - Timer UI menghitung mundur; waktu terus berjalan saat siswa meninggalkan halaman.
 - Server memeriksa kedaluwarsa pada penyimpanan jawaban dan pengumpulan. Jawaban sinkronisasi offline diterima sampai `OFFLINE_SYNC_GRACE_SECONDS`, sementara **120 detik adalah usulan sementara**.
@@ -41,8 +41,8 @@ Level disimpan di `placement_levels` (`id`, `target_level`, `level_name`, `sort_
 
 ## Reset sesi dan migrasi
 
-Soft reset Admin mempertahankan alur saat ini: sesi lama ditandai `RESET`; sesi baru dibuat saat siswa memulai tes kembali. Migrasi empat jenjang menghapus data dummy terkait siswa/soal/sesi/evaluasi dan akun tutor, serta mempertahankan akun Admin. Migrasi ini bersifat destruktif dan harus diterapkan terlebih dahulu pada database uji yang dipastikan benar.
+Soft reset Admin mempertahankan alur saat ini: sesi lama ditandai `RESET`; sesi baru dibuat saat siswa memulai tes kembali. Migrasi level terbaru menghapus data QA siswa/sesi/jawaban/evaluasi dan akun tutor, serta mempertahankan satu akun Admin dan seluruh bank soal beserta opsinya. Migrasi ini bersifat destruktif dan hanya boleh diterapkan pada database uji yang dipastikan benar.
 
 ## Konfigurasi dan tindak lanjut
 
-Salin `TEST_DURATION_MINUTES=60` dan `OFFLINE_SYNC_GRACE_SECONDS=120` dari `.env.example` ke konfigurasi server. Tetapkan durasi final sebelum produksi. Jalankan migrasi hanya setelah identitas database uji dikonfirmasi. Jangan gunakan `supabase/seed.sql` untuk membuat data siswa, tutor, atau soal dummy.
+Salin `TEST_DURATION_MINUTES=30` dan `OFFLINE_SYNC_GRACE_SECONDS=120` dari `.env.example` ke konfigurasi server. Pastikan konfigurasi server deployment juga memakai durasi 30 menit setelah rilis. Jalankan migrasi hanya setelah identitas database uji dikonfirmasi. Jangan gunakan `supabase/seed.sql` untuk membuat data siswa, tutor, atau soal dummy.

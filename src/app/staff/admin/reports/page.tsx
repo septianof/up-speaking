@@ -207,7 +207,7 @@ export default function AdminReportsPage() {
               className="w-full rounded-xl border border-surface-border bg-surface-white px-3 py-2 text-xs sm:text-sm font-medium text-text-primary focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500"
             >
               <option value="ALL">Semua Level Final</option>
-              {['novice','elementary','talented','super','intersection','beginners','interchange','competent','Rookie','Movers','Flyers','Beginner','Intermediate','Upper-Intermediate','Advanced','Proficiency'].map((name) => <option key={name} value={name}>{name}</option>)}
+              {['New Star','novice','elementary','talented','super','intersection','Beginners','interchange','competent','Rookie','Movers','Flyers','Grammar','Speaking','Academic Speaking (Advance)','Basic Speaking','Academic Speaking (ESP)'].map((name) => <option key={name} value={name}>{name}</option>)}
               <option value="NONE">Menunggu Penilaian</option>
             </select>
           </div>
