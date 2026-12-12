@@ -33,16 +33,13 @@ export async function GET() {
       )
     }
 
-    const targetLevel = profile.role.startsWith('TUTOR_') ? profile.role.slice(6) : undefined
-
     return NextResponse.json({
       authenticated: true,
       user: {
         id: profile.id,
         email: profile.email,
         fullName: profile.full_name,
-        role: profile.role === 'ADMIN' ? 'ADMIN' : 'TUTOR',
-        targetLevel,
+        role: profile.role,
       },
     })
   } catch (err) {

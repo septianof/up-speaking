@@ -226,7 +226,7 @@ export default function AdminReportsPage() {
                 <th className="py-3.5 px-4 whitespace-nowrap">Jenjang</th>
                 <th className="py-3.5 px-4 text-center whitespace-nowrap">Skor</th>
                 <th className="py-3.5 px-4 text-center whitespace-nowrap">Level</th>
-                <th className="py-3.5 px-4 text-center whitespace-nowrap">Tutor</th>
+                <th className="py-3.5 px-4 text-center whitespace-nowrap">Akademik Penilai</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-surface-border text-xs sm:text-sm">
@@ -300,7 +300,7 @@ export default function AdminReportsPage() {
                         )}
                       </td>
                       <td className="py-3.5 px-4 text-center text-xs text-text-muted whitespace-nowrap">
-                        {r.tutorName || "-"}
+                        {r.academicName || "-"}
                       </td>
                     </tr>
                   );

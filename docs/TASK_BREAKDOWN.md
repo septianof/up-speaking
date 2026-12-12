@@ -1,6 +1,21 @@
 # Task Breakdown
 
 > **Catatan cakupan:** `TASK-001`–`TASK-020` adalah rencana historis untuk versi awal. Perubahan kebutuhan setelah itu dan status implementasi terkini dicatat pada tabel tindak lanjut di bawah; keputusan jenjang, role, level, dan timer mengikuti [kebutuhan stakeholder](STAKEHOLDER_REQUIREMENTS_UPDATE.md).
+## Tindak Lanjut: Perubahan Role Akademik (11 Desember 2026)
+
+Keputusan stakeholder terbaru mengganti role tutor per jenjang dengan satu role Akademik lintas jenjang. Admin membuat akun Akademik, tetapi tidak mengevaluasi. Akademik dapat mengelola bank soal seluruh jenjang dan mengevaluasi siswa seluruh jenjang; level yang dipilih tetap harus cocok dengan jenjang siswa. Task berikut melanjutkan task historis di atas tanpa mengubah catatan penyelesaian versi awal.
+
+| Task ID | Scope / Requirement | Target Area | Dependensi | Kriteria Selesai & Verifikasi | Status / Catatan |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| ROLE-001 | Selaraskan dokumen sesuai keputusan Admin/Akademik lintas jenjang. Req: STAFF-ROLE, EVALUATION, QUESTION-BANK. | Stakeholder update, PRD, Technical Spec, UI/UX Brief, Task Breakdown. | Tidak ada. | Kelima dokumen konsisten; pencarian istilah lama memastikan tidak ada aturan aktif yang bertentangan. | Done. |
+| ROLE-002 | Ganti role staf lama dengan ADMIN dan ACADEMIC; migrasikan profil lama tanpa menghapus bank soal atau level. Req: STAFF-ROLE, RBAC. | Migrasi Supabase, tipe database, autentikasi, middleware, dan pemeriksaan akses API. | ROLE-001. | Akun staf lama ber-role tutor menjadi Akademik; Admin tetap Admin; login dan API menolak/mengizinkan akses sesuai role. | Done. Migrasi role diterapkan; Admin dan Akademik berhasil diuji untuk akses yang sesuai. |
+| ROLE-003 | Ubah pengelolaan akun Tutor menjadi akun Akademik tanpa jenjang. Req: STAFF-ROLE. | src/app/staff/admin/academics, src/app/api/admin/academics, komponen dan tipe form staf. | ROLE-002. | Admin dapat membuat, mengubah, melihat, dan menghapus akun Akademik tanpa field jenjang; verifikasi alur CRUD dan proteksi penghapusan terkait evaluasi. | Done. Alur pengelolaan akun berhasil diuji. |
+| ROLE-004 | Buka dashboard, evaluasi, laporan, dan bank soal Akademik untuk semua jenjang. Req: EVALUATION, QUESTION-BANK, RBAC. | src/app/staff/academic, src/app/api/academic, src/app/api/admin/questions, komponen evaluasi/soal. | ROLE-002. | Akademik mengakses semua jenjang; CRUD soal lintas jenjang berfungsi; evaluasi tetap memeriksa kecocokan level dengan jenjang siswa; Admin tidak dapat mengevaluasi. Verifikasi dengan akun dan data dari keempat jenjang. | Done. Pengguna mengonfirmasi dashboard, evaluasi, laporan, bank soal, dan pembatasan role berjalan sesuai. |
+| ROLE-005 | Selaraskan navigasi dan label UI menjadi Akademik. Req: STAFF-ROLE. | Sidebar, layout staf, label role, judul halaman, dan navigasi Admin. | ROLE-003, ROLE-004. | UI menyebut Akademik dan tidak meminta jenjang akun; periksa sebagai Admin dan Akademik. | Done. Pengguna mengonfirmasi label dan navigasi sudah benar. |
+| ROLE-006 | Verifikasi migrasi, akses, serta alur staf dan siswa. Req: seluruh keputusan perubahan role. | Build aplikasi dan alur fungsional Admin, Akademik, dan siswa. | ROLE-002–ROLE-005. | npm run build lulus; verifikasi role, bank soal, evaluasi, laporan, dan alur siswa lulus; data soal dan level tetap tersedia. | Done. Pengguna mengonfirmasi pengujian alur lulus; hitung data read-only menunjukkan 140 soal, 520 opsi, dan 17 level; migrasi tercatat dan build lulus. |
+
+**Catatan implementasi:** Route halaman dan API untuk Akademik menggunakan nama `/staff/academic/*`, `/api/academic/*`, serta `/staff/admin/academics` dan `/api/admin/academics`. Kolom penilai evaluasi dan catatan kini menggunakan nama `academic_id` dan `academic_notes`.
+
 ## 1. Project and Artifact Context
 - **Project Title:** Rancang Bangun Sistem Informasi Tes Penempatan Berbasis Web Menggunakan Algoritma Fisher-Yates Shuffle (Studi Kasus: Up Speaking Learning Centre)
 - **Product Name:** Up Speaking Placement Test System
@@ -143,7 +158,7 @@ Tabel berikut menjadi acuan utama bagi AI Coding Agent dan pengembang manusia un
 #### `TASK-006`: Layout Dashboard Staf (`CMP-005`) & Halaman Login Staf (`SCR-005`)
 - **Goal / Scope:** Membangun halaman login email & password staf (`SCR-005`) dan kerangka layout dashboard staf dengan Sidebar Navigasi di sisi kiri (`CMP-005`) yang responsif (desktop: sidebar 260px, mobile: menu hamburger drawer).
 - **Requirement Links:** PRD `FR-001`; UI/UX `SCR-005`, `CMP-005`.
-- **Target Area:** `src/app/staff/login/page.tsx`, `src/app/staff/admin/layout.tsx`, `src/app/staff/tutor/layout.tsx`, `src/components/staff/Sidebar.tsx`.
+- **Target Area:** `src/app/staff/login/page.tsx`, `src/app/staff/admin/layout.tsx`, `src/app/staff/academic/layout.tsx`, `src/components/staff/Sidebar.tsx`.
 - **Dependencies:** `TASK-002`.
 - **Execution Phase:** Fase 3 (Task 6).
 - **Acceptance Criteria:** Form login staf memiliki validasi email/password; sidebar menampilkan profil staf, badge peran (`Admin` / `Tutor`), daftar menu yang sesuai dengan peran, dan tombol logout; menu hamburger berfungsi mulus di mobile.
@@ -165,7 +180,7 @@ Tabel berikut menjadi acuan utama bagi AI Coding Agent dan pengembang manusia un
 #### `TASK-008`: Halaman Admin Kelola Tutor (`SCR-014`) & Bank Soal (`SCR-009`)
 - **Goal / Scope:** Membangun Halaman Kelola Tutor (`SCR-014`) lengkap dengan modal form pendaftaran akun pengajar baru (Nama, Email, Password Sementara, Jenjang: Elementary / High School). Membangun Halaman Admin Bank Soal (`SCR-009`) dengan tab filter jenjang dan modal form pembuatan butir soal dengan opsi dinamis (min 2, max 5 baris dengan radio kunci jawaban).
 - **Requirement Links:** PRD `FR-011`, `FR-012`, `FR-017`; UI/UX `SCR-009`, `SCR-014`.
-- **Target Area:** `src/app/staff/admin/tutors/page.tsx`, `src/app/staff/admin/questions/page.tsx`, `src/components/staff/TutorRegisterModal.tsx`, `src/components/staff/QuestionFormModal.tsx`.
+- **Target Area:** `src/app/staff/admin/academics/page.tsx`, `src/app/staff/admin/questions/page.tsx`, `src/components/staff/TutorRegisterModal.tsx`, `src/components/staff/QuestionFormModal.tsx`.
 - **Dependencies:** `TASK-006`.
 - **Execution Phase:** Fase 3 (Task 8).
 - **Acceptance Criteria:** Form tambah tutor dapat memilih jenjang pengampu; form bank soal memungkinkan menambah baris opsi hingga 5 (disable tombol jika sudah 5) dan menghapus hingga 2 (disable tombol jika sisa 2); radio kunci jawaban hanya mengizinkan 1 opsi benar per butir soal.
@@ -176,7 +191,7 @@ Tabel berikut menjadi acuan utama bagi AI Coding Agent dan pengembang manusia un
 #### `TASK-009`: Halaman Tutor Dashboard (`SCR-010`), Penilaian Siswa (`SCR-011`), & Bank Soal Tutor (`SCR-013`)
 - **Goal / Scope:** Membangun Tutor Dashboard (`SCR-010`) dengan metrik jenjang pengampu dan tombol aksi cepat. Membangun Halaman Penilaian Siswa (`SCR-011`) dengan filter tab "Perlu Dinilai" vs "Selesai Dinilai", dan Modal Peninjauan Siswa (`CMP-007`) yang menampilkan profil siswa, skor tes %, panel lipat rincian lembar jawaban siswa (soal, status benar/salah, jawaban siswa vs kunci), serta pilihan level dari `placement_levels` sesuai jenjang siswa tanpa ambang skor tetap. Menyediakan Halaman Bank Soal Tutor (`SCR-013`).
 - **Requirement Links:** PRD `FR-013`, `FR-014`, `FR-015`; UI/UX `SCR-010`, `SCR-011`, `SCR-013`, `CMP-007`, `FLOW-003`.
-- **Target Area:** `src/app/staff/tutor/dashboard/page.tsx`, `src/app/staff/tutor/evaluations/page.tsx`, `src/app/staff/tutor/questions/page.tsx`, `src/components/staff/EvaluationModal.tsx`.
+- **Target Area:** `src/app/staff/academic/dashboard/page.tsx`, `src/app/staff/academic/evaluations/page.tsx`, `src/app/staff/academic/questions/page.tsx`, `src/components/staff/EvaluationModal.tsx`.
 - **Dependencies:** `TASK-006`.
 - **Execution Phase:** Fase 3 (Task 9).
 - **Acceptance Criteria:** Tutor hanya melihat data sesuai jenjang binaannya; modal evaluasi menampilkan lembar jawaban siswa yang dapat dibuka/tutup; form menyimpan penetapan level final mandiri secara ringkas dan bersih.
@@ -187,7 +202,7 @@ Tabel berikut menjadi acuan utama bagi AI Coding Agent dan pengembang manusia un
 #### `TASK-010`: Halaman Laporan & Komponen Ekspor (`SCR-008` & `SCR-012`)
 - **Goal / Scope:** Membangun Halaman Hasil & Laporan untuk Admin (`SCR-008`) dan Tutor (`SCR-012`) dengan filter jenjang/status serta Action Bar berisi tombol **`Export Excel (.xlsx)`** dan **`Export PDF (.pdf)`**.
 - **Requirement Links:** PRD `FR-016`; UI/UX `SCR-008`, `SCR-012`.
-- **Target Area:** `src/app/staff/admin/reports/page.tsx`, `src/app/staff/tutor/reports/page.tsx`.
+- **Target Area:** `src/app/staff/admin/reports/page.tsx`, `src/app/staff/academic/reports/page.tsx`.
 - **Dependencies:** `TASK-006`.
 - **Execution Phase:** Fase 3 (Task 10).
 - **Acceptance Criteria:** Halaman menampilkan tabel rekapitulasi data hasil tes siswa (Nama, Jenjang, Skor, Durasi, Level Final, Catatan); tombol ekspor Excel dan PDF terpasang rapi di action bar.
@@ -243,7 +258,7 @@ Tabel berikut menjadi acuan utama bagi AI Coding Agent dan pengembang manusia un
   - `GET /api/admin/dashboard`: Agregasi 4 metrik status siswa.
   - `GET` & `POST /api/admin/students`: Pendaftaran siswa baru.
   - `POST /api/admin/students/[id]/reset`: Soft Reset sesi tes siswa.
-  - `GET` & `POST /api/admin/tutors`: Pendaftaran akun Tutor via `supabase.auth.admin.createUser`.
+  - `GET` & `POST /api/admin/academics`: Pendaftaran akun Tutor via `supabase.auth.admin.createUser`.
   - CRUD `/api/admin/questions`: Manajemen bank soal semua jenjang.
 - **Requirement Links:** PRD `FR-001`, `FR-002`, `FR-010`, `FR-011`, `FR-017`; [Tech Spec Section 7.2 & 8.1](file:///D:/SeptianoF/Projects/Learning/up-speaking/docs/TECHNICAL_SPEC.md#72-staf-admin-admin-endpoints).
 - **Target Area:** `src/middleware.ts`, `src/app/api/auth/*`, `src/app/api/admin/*`.
@@ -256,13 +271,13 @@ Tabel berikut menjadi acuan utama bagi AI Coding Agent dan pengembang manusia un
 
 #### `TASK-015`: API Tutor (Evaluasi & Finalisasi Level)
 - **Goal / Scope:** Membangun Route Handlers khusus Tutor:
-  - `GET /api/tutor/dashboard`: Metrik jenjang yang diampu.
-  - `GET /api/tutor/evaluations`: Daftar siswa dengan filter status `COMPLETED` dan `FINALIZED`.
-  - `GET /api/tutor/evaluations/[sessionId]`: Rincian jawaban siswa (soal, opsi dipilih, indikator benar/salah).
-  - `POST /api/tutor/evaluations/[sessionId]`: Menyimpan keputusan level final (`assigned_level`) dan catatan evaluasi kualitatif ke tabel `placement_evaluations`.
-  - CRUD `/api/tutor/questions`: Bank soal khusus jenjang yang diampu tutor.
+  - `GET /api/academic/dashboard`: Metrik jenjang yang diampu.
+  - `GET /api/academic/evaluations`: Daftar siswa dengan filter status `COMPLETED` dan `FINALIZED`.
+  - `GET /api/academic/evaluations/[sessionId]`: Rincian jawaban siswa (soal, opsi dipilih, indikator benar/salah).
+  - `POST /api/academic/evaluations/[sessionId]`: Menyimpan keputusan level final (`assigned_level`) dan catatan evaluasi kualitatif ke tabel `placement_evaluations`.
+  - CRUD `/api/academic/questions`: Bank soal khusus jenjang yang diampu tutor.
 - **Requirement Links:** PRD `FR-013`, `FR-014`, `FR-015`; [Tech Spec Section 7.3](file:///D:/SeptianoF/Projects/Learning/up-speaking/docs/TECHNICAL_SPEC.md#73-staf-tutor-tutor-endpoints).
-- **Target Area:** `src/app/api/tutor/*`.
+- **Target Area:** `src/app/api/academic/*`.
 - **Dependencies:** `TASK-014`.
 - **Execution Phase:** Fase 4 (Task 15).
 - **Acceptance Criteria:** Tutor hanya dapat melihat dan menilai siswa sesuai jenjangnya; rincian jawaban menandai kunci benar/salah dengan akurat; form menyimpan keputusan level dan status tes berubah menjadi `FINALIZED`.
@@ -288,7 +303,7 @@ Tabel berikut menjadi acuan utama bagi AI Coding Agent dan pengembang manusia un
 #### `TASK-017`: Integrasi Dashboard Staf (Admin & Tutor Wiring)
 - **Goal / Scope:** Menghubungkan antarmuka Admin (Fase 3) ke API Admin, dan antarmuka Tutor ke API Tutor. Menggantikan seluruh mock data dengan pemanggilan API nyata (Dashboard metrik, pendaftaran siswa, pembuatan akun tutor, manajemen bank soal, reset sesi, dan modal evaluasi siswa).
 - **Requirement Links:** PRD `FR-002`, `FR-010`, `FR-013`, `FR-015`, `FR-017`.
-- **Target Area:** `src/app/staff/admin/**/*`, `src/app/staff/tutor/**/*`.
+- **Target Area:** `src/app/staff/admin/**/*`, `src/app/staff/academic/**/*`.
 - **Dependencies:** `TASK-007`, `TASK-008`, `TASK-009`, `TASK-014`, `TASK-015`.
 - **Execution Phase:** Fase 5 (Task 17).
 - **Acceptance Criteria:** Admin dapat mendaftarkan siswa nyata; Admin dapat membuat akun tutor nyata dan tutor tersebut langsung bisa login; Tutor dapat meninjau lembar jawaban siswa dan menetapkan level final; data tabel terbarui secara reaktif.
@@ -299,7 +314,7 @@ Tabel berikut menjadi acuan utama bagi AI Coding Agent dan pengembang manusia un
 #### `TASK-018`: Generator Ekspor Laporan Excel (.xlsx) & PDF (.pdf)
 - **Goal / Scope:** Mengimplementasikan modul ekspor dokumen `lib/export/excel-generator.ts` (menggunakan ExcelJS) dan `lib/export/pdf-generator.ts` (menggunakan jsPDF + AutoTable) yang menghasilkan berkas rekapitulasi data pengerjaan siswa yang rapi, berlogo Up Speaking, dan langsung dapat diunduh oleh Admin dan Tutor.
 - **Requirement Links:** PRD `FR-016`; [Tech Spec Section 3.1 & 7.2](file:///D:/SeptianoF/Projects/Learning/up-speaking/docs/TECHNICAL_SPEC.md#43-pustaka-ekspor-dokumen).
-- **Target Area:** `src/lib/export/*`, `src/app/staff/admin/reports/page.tsx`, `src/app/staff/tutor/reports/page.tsx`.
+- **Target Area:** `src/lib/export/*`, `src/app/staff/admin/reports/page.tsx`, `src/app/staff/academic/reports/page.tsx`.
 - **Dependencies:** `TASK-010`, `TASK-017`.
 - **Execution Phase:** Fase 5 (Task 18).
 - **Acceptance Criteria:** Mengklik tombol "Export Excel" langsung mengunduh berkas `.xlsx` dengan format kolom dan header rapi; mengklik tombol "Export PDF" langsung mengunduh berkas `.pdf` berformat tabel formal siap cetak.

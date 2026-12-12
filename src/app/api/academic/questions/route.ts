@@ -28,19 +28,17 @@ const tutorQuestionSchema = z.object({
 
 export async function GET(request: Request) {
   try {
-    const auth = await verifyStaffAuth(['ADMIN', 'TUTOR'])
+    const auth = await verifyStaffAuth(['ACADEMIC'])
     if (!auth.isAuthorized) {
       return auth.errorResponse
     }
 
     const { searchParams } = new URL(request.url)
-    const level = searchParams.get('level') || 'SD'
+    const level = searchParams.get('level') || 'ALL'
     const search = searchParams.get('search') || ''
 
-    // SEC-002: Jika bukan Admin, paksa filter jenjang sesuai peran tutor pengampu
-    let enforcedLevel = level
-    if (auth.profile.role !== 'ADMIN') {
-      enforcedLevel = auth.profile.role.slice(6)
+    if (level !== 'ALL' && !['SD', 'SMP', 'SMA', 'UMUM'].includes(level)) {
+      return NextResponse.json({ error: 'Jenjang tidak valid' }, { status: 400 })
     }
 
     const supabase = createAdminClient()
@@ -61,9 +59,10 @@ export async function GET(request: Request) {
           sort_order
         )
       `)
-      .eq('target_level', enforcedLevel)
       .order('created_at', { ascending: false })
       .order('id', { ascending: true })
+
+    if (level !== 'ALL') query = query.eq('target_level', level)
 
     if (search.trim()) {
       query = query.ilike('question_text', `%${search.trim()}%`)
@@ -122,7 +121,7 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   try {
-    const auth = await verifyStaffAuth(['ADMIN', 'TUTOR'])
+    const auth = await verifyStaffAuth(['ACADEMIC'])
     if (!auth.isAuthorized) {
       return auth.errorResponse
     }
@@ -138,21 +137,6 @@ export async function POST(request: Request) {
     }
 
     const { questionText, targetLevel, isActive, options, imageUrl } = parsed.data
-
-    if (auth.profile.role !== 'ADMIN') {
-      const allowedLevel = auth.profile.role.slice(6)
-
-      if (targetLevel !== allowedLevel) {
-        return NextResponse.json(
-          {
-            error: `Akses ditolak: Anda hanya berwenang menambahkan butir soal untuk jenjang ${
-              allowedLevel
-            }.`,
-          },
-          { status: 403 }
-        )
-      }
-    }
 
     const supabase = createAdminClient()
 

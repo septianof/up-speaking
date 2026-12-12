@@ -99,7 +99,7 @@ export function exportReportsToPdf(
       durasiFormatted,
       levelFormatted,
       statusFormatted,
-      item.tutorName || "-",
+      item.academicName || "-",
     ];
   });
 
@@ -116,7 +116,7 @@ export function exportReportsToPdf(
         "Durasi",
         "Level Final",
         "Status",
-        "Tutor Penilai",
+        "Akademik Penilai",
       ],
     ],
     body: tableData,

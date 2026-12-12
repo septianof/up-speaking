@@ -31,7 +31,7 @@ export async function PUT(
   { params }: { params: { id: string } }
 ) {
   try {
-    const auth = await verifyStaffAuth(['ADMIN', 'TUTOR'])
+    const auth = await verifyStaffAuth(['ADMIN', 'ACADEMIC'])
     if (!auth.isAuthorized) {
       return auth.errorResponse
     }
@@ -48,7 +48,6 @@ export async function PUT(
     }
 
     const { questionText, targetLevel, isActive, options, imageUrl } = parsed.data
-    if (auth.profile.role !== 'ADMIN' && auth.profile.role.slice(6) !== targetLevel) return NextResponse.json({ error: 'Jenjang soal tidak sesuai dengan akun tutor' }, { status: 403 })
     const supabase = createAdminClient()
 
     const { data: existingQuestion, error: existingQuestionError } = await supabase
@@ -160,7 +159,7 @@ export async function DELETE(
   { params }: { params: { id: string } }
 ) {
   try {
-    const auth = await verifyStaffAuth(['ADMIN'])
+    const auth = await verifyStaffAuth(['ADMIN', 'ACADEMIC'])
     if (!auth.isAuthorized) {
       return auth.errorResponse
     }

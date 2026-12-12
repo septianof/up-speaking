@@ -1,6 +1,6 @@
 # UI/UX Design Brief
 
-> **Status:** Brief ini diselaraskan dengan [keputusan stakeholder terbaru](STAKEHOLDER_REQUIREMENTS_UPDATE.md). Rincian visual mengikuti antarmuka yang telah dibuat; keputusan jenjang, timer, dan level mengikuti dokumen kebutuhan tersebut.
+> **Status:** Brief ini mengikuti [keputusan stakeholder terbaru](STAKEHOLDER_REQUIREMENTS_UPDATE.md). Rincian visual mengikuti antarmuka yang telah dibuat; keputusan jenjang, timer, level, dan role staf mengikuti dokumen kebutuhan tersebut.
 ## 1. Document Overview
 - **Project Title:** Rancang Bangun Sistem Informasi Tes Penempatan Berbasis Web Menggunakan Algoritma Fisher-Yates Shuffle (Studi Kasus: Up Speaking Learning Centre)
 - **Product Name:** Up Speaking Placement Test System
@@ -17,9 +17,9 @@
 - **Core Design Decisions:**
   1. **Halaman Beranda & Auto-Redirect Sesi Berjalan:** Siswa baru disambut oleh halaman informasi dan petunjuk tes. Jika siswa me-refresh/menutup tab saat tes berjalan, sistem otomatis langsung me-*redirect* siswa kembali ke Lembar Ujian (`SCR-003`).
   2. **Format Lembar Tes Siswa:** Soal per halaman (*Stepper*) dilengkapi palet nomor soal, indikator status koneksi, gambar soal bila tersedia, dan timer hitung mundur.
-  3. **Manajemen Akun Tutor oleh Admin:** Admin memiliki menu khusus **Kelola Tutor (`SCR-014`)** untuk mendaftarkan akun pengajar baru (Nama, Email, Password Sementara, Jenjang yang Diampu) tanpa intervensi manual pada basis data.
-  4. **Pemisahan Navigasi & Tombol Aksi Cepat (Quick Actions):** Dashboard staf (Admin & Tutor) memiliki menu mandiri yang fokus pada ringkasan analitis dan dilengkapi kartu **Aksi Cepat (*Quick Action Cards*)** untuk operasional harian.
-  5. **Pemeriksaan Hasil Akhir oleh Siswa:** Layar penyelesaian (`SCR-004`) menampilkan konfirmasi bahwa tes selesai dikumpulkan, dan jika dibuka kembali setelah tutor selesai menilai, layar otomatis menampilkan kartu pengumuman level resmi.
+  3. **Manajemen Akun Akademik oleh Admin:** Admin memiliki menu khusus **Kelola Akademik (`SCR-014`)** untuk mendaftarkan akun staf (Nama, Email, Password Sementara) tanpa penugasan jenjang.
+  4. **Pemisahan Navigasi & Tombol Aksi Cepat (Quick Actions):** Dashboard staf (Admin & Akademik) memiliki menu mandiri yang fokus pada ringkasan analitis dan dilengkapi kartu **Aksi Cepat (*Quick Action Cards*)** untuk operasional harian.
+  5. **Pemeriksaan Hasil Akhir oleh Siswa:** Layar penyelesaian (`SCR-004`) menampilkan konfirmasi bahwa tes selesai dikumpulkan, dan jika dibuka kembali setelah Akademik selesai menilai, layar otomatis menampilkan kartu pengumuman level resmi.
   6. **Struktur Alur Pengguna (User Flow):** Disajikan dalam format teks terstruktur (Langkah, Percabangan Kondisi, Hasil Sistem).
   7. **Tampilan & Tema:** Menggunakan **Light Mode Murni** dengan palet warna resmi dari logo Up Speaking.
 
@@ -36,7 +36,7 @@
 4. **Resilient Feedback & Error Tolerance (Ketahanan Terhadap Gangguan):**
    - Sistem memberikan umpan balik yang menenangkan saat internet terputus, pesan validasi yang ramah saat salah input, serta konfirmasi modal sebelum tindakan penting (submit tes atau reset sesi).
 5. **Clean & Minimalist Staff Experience (Prinsip "Less is More"):**
-   - Seluruh antarmuka staf (Admin & Tutor) dirancang minimalis, bebas dari ikon dekoratif berlebihan, penataan header modal dengan divider subtle yang rapi, serta penggunaan palet warna fokus pada Brand Primary (`#3D98D6`) dan latar netral tanpa distraksi visual.
+   - Seluruh antarmuka staf (Admin & Akademik) dirancang minimalis, bebas dari ikon dekoratif berlebihan, penataan header modal dengan divider subtle yang rapi, serta penggunaan palet warna fokus pada Brand Primary (`#3D98D6`) dan latar netral tanpa distraksi visual.
 
 ---
 
@@ -93,19 +93,19 @@ Identitas visual mengadopsi warna asli logo resmi **Up Speaking Learning Centre*
 | **SCR-003** | Student Test Sheet | Student | Mengerjakan soal satu per satu (stepper) dengan pengacakan Fisher-Yates | Pilih Opsi, Navigasi Prev/Next, Kumpulkan Tes |
 | **SCR-004** | Student Result & Summary | Student | Konfirmasi pengumpulan selesai / melihat hasil level resmi | Lihat Level Resmi / Tombol Kembali |
 
-### 6.2 Antarmuka Staf (Admin & Tutor Interface)
+### 6.2 Antarmuka Staf (Admin & Akademik Interface)
 | Screen ID | Nama Layar | Target Pengguna | Tujuan Layar | Aksi Utama |
 | :--- | :--- | :--- | :--- | :--- |
-| **SCR-005** | Staff Authentication | Admin & Tutor | Autentikasi email dan password staf lembaga | Input email/password, klik "Masuk" |
+| **SCR-005** | Staff Authentication | Admin & Akademik | Autentikasi email dan password staf lembaga | Input email/password, klik "Masuk" |
 | **SCR-006** | Admin Dashboard | Admin | Pusat ringkasan metrik dan **Tombol Aksi Cepat Admin** | Pantau metrik, klik Aksi Cepat |
 | **SCR-007** | Admin Kelola Siswa | Admin | Pendaftaran siswa baru, daftar data siswa, dan Soft Reset Sesi | Daftarkan Siswa, Edit Siswa, Hapus Siswa (Belum Tes), Reset Sesi Tes |
 | **SCR-008** | Admin Hasil & Laporan | Admin | Rekapitulasi nilai seluruh jenjang dan fitur ekspor dokumen | Filter data, Export Excel (.xlsx) & PDF (.pdf) |
 | **SCR-009** | Admin Bank Soal | Admin | Manajemen butir soal SD, SMP, SMA, dan UMUM | Tambah/Edit/Hapus soal, pilih jenjang, unggah/hapus gambar |
-| **SCR-010** | Tutor Dashboard | Tutor | Pusat ringkasan metrik jenjang dan **Tombol Aksi Cepat Tutor** | Pantau metrik, klik Aksi Cepat |
-| **SCR-011** | Tutor Penilaian Siswa | Tutor | Peninjauan detail jawaban, skor, durasi, dan formulir penetapan level | Tinjau Jawaban, Tetapkan Level Final |
-| **SCR-012** | Tutor Laporan & Rekap | Tutor | Rekapitulasi hasil penempatan khusus jenjang yang diampu | Filter data, Export Excel (.xlsx) & PDF (.pdf) |
-| **SCR-013** | Tutor Bank Soal | Tutor | Manajemen butir soal khusus jenjang yang diampu tutor | Tambah Soal Dinamis, Edit, Hapus |
-| **SCR-014** | Admin Kelola Tutor | Admin | Pendaftaran dan pengelolaan akun staf Tutor per jenjang | Tambah Akun Tutor, Edit Akun/Jenjang, Hapus Akun (Proteksi Riwayat Penilaian) |
+| **SCR-010** | Dashboard Akademik | Akademik | Ringkasan evaluasi lintas jenjang dan **Tombol Aksi Cepat** | Pantau metrik, klik Aksi Cepat |
+| **SCR-011** | Evaluasi Siswa | Akademik | Peninjauan detail jawaban, skor, durasi, dan formulir penetapan level | Tinjau Jawaban, Tetapkan Level Final |
+| **SCR-012** | Laporan & Rekap Akademik | Akademik | Rekapitulasi hasil penempatan lintas jenjang | Filter data, Export Excel (.xlsx) & PDF (.pdf) |
+| **SCR-013** | Bank Soal Akademik | Akademik | Manajemen butir soal seluruh jenjang | Tambah Soal Dinamis, Edit, Hapus |
+| **SCR-014** | Admin Kelola Akademik | Admin | Pendaftaran dan pengelolaan akun Akademik tanpa penugasan jenjang | Tambah Akun, Edit Akun, Hapus Akun (Proteksi Riwayat Penilaian) |
 
 ---
 
@@ -130,23 +130,23 @@ Identitas visual mengadopsi warna asli logo resmi **Up Speaking Learning Centre*
 
 ---
 
-### FLOW-002: Alur Admin (Pendaftaran Siswa, Kelola Tutor, & Reset Sesi)
+### FLOW-002: Alur Admin (Pendaftaran Siswa, Kelola Akademik, & Reset Sesi)
 1. **Langkah 1: Login Staf Admin (`SCR-005`)**
    - Admin login $\rightarrow$ Masuk ke Admin Dashboard (`SCR-006`).
 2. **Langkah 2: Tombol Aksi Cepat Admin (`SCR-006`)**
    - Admin dapat langsung mengeklik:
      - `+ Daftarkan Siswa Baru` (Membuka modal pendaftaran siswa).
-     - `+ Tambah Akun Tutor` (Membuka modal pembuatan akun tutor).
+     - `+ Tambah Akun Akademik` (Membuka modal pembuatan akun Akademik).
      - `+ Tambah Butir Soal` (Membuka modal tambah soal).
      - `📑 Buka Laporan & Ekspor` (Mengarahkan ke menu Hasil & Laporan).
-3. **Langkah 3: Mendaftarkan Akun Tutor Baru (`SCR-014`)**
-   - Admin membuka menu **Kelola Tutor** $\rightarrow$ Menekan **`+ Tambah Akun Tutor`**.
+3. **Langkah 3: Mendaftarkan Akun Akademik (`SCR-014`)**
+   - Admin membuka menu **Kelola Akademik** $\rightarrow$ Menekan **`+ Tambah Akun Akademik`**.
    - Mengisi form modal:
-     - Nama Lengkap Tutor
-     - Email Tutor
+     - Nama Lengkap
+     - Email
      - Password Sementara
-     - Pilihan Jenjang: SD, SMP, SMA, atau UMUM
-   - Klik **"Simpan Akun Tutor"** $\rightarrow$ Akun otomatis terdaftar di sistem dan siap digunakan login oleh pengajar bersangkutan.
+     - Form tidak menyediakan pilihan jenjang penugasan
+   - Klik **"Simpan Akun Akademik"** $\rightarrow$ Akun otomatis terdaftar di sistem dan siap digunakan login oleh staf Akademik.
 4. **Langkah 4: Mengelola Siswa & Soft Reset (`SCR-007`)**
    - Admin membuka menu **Kelola Siswa**. Tombol **"Reset Tes"** aktif untuk siswa yang bermasalah. Klik reset mengarsipkan sesi lama (`RESET`) dan menerbitkan sesi baru yang bersih (`NOT_STARTED`).
 5. **Langkah 5: Ekspor Laporan (`SCR-008`)**
@@ -154,15 +154,17 @@ Identitas visual mengadopsi warna asli logo resmi **Up Speaking Learning Centre*
 
 ---
 
-### FLOW-003: Alur Tutor (Peninjauan Jawaban & Penetapan Level)
-1. **Langkah 1: Login Staf Tutor (`SCR-005`)**
-   - Tutor login menggunakan akun yang telah dibuatkan oleh Admin $\rightarrow$ Masuk ke Tutor Dashboard (`SCR-010`) sesuai jenjangnya.
+### FLOW-003: Alur Akademik (Peninjauan Jawaban & Penetapan Level)
+1. **Langkah 1: Login Staf Akademik (`SCR-005`)**
+   - Akademik login menggunakan akun yang dibuat Admin; dashboard mencakup semua jenjang.
 2. **Langkah 2: Meninjau dan Menilai Siswa (`SCR-011`)**
-   - Tutor membuka menu **Penilaian Siswa** $\rightarrow$ Memilih siswa pada tab **"Perlu Dinilai"**.
+   - Akademik membuka menu **Evaluasi Siswa** dan memilih siswa lintas jenjang pada tab **"Perlu Dinilai"**.
    - Modal peninjauan menampilkan profil siswa, skor objektif, rincian jawaban, dan pilihan level dari `placement_levels` yang sesuai jenjang siswa. Jika evaluasi sudah ada, level tersimpan terpilih otomatis saat modal dibuka.
-   - Tutor menetapkan level final resmi secara mandiri dan menyimpan keputusan $\rightarrow$ Status menjadi `Finalized`.
-3. **Langkah 3: Ekspor Laporan Jenjang (`SCR-012`)**
-   - Tutor mengunduh laporan rekapitulasi hasil jenjang binaannya ke format **Excel (.xlsx)** atau **PDF (.pdf)**.
+   - Akademik menetapkan level final resmi dan menyimpan keputusan; status menjadi `Finalized`.
+3. **Langkah 3: Ekspor Laporan Lintas Jenjang (`SCR-012`)**
+   - Akademik mengunduh laporan rekapitulasi hasil lintas jenjang ke format **Excel (.xlsx)** atau **PDF (.pdf)**.
+4. **Langkah 4: Mengelola Bank Soal (`SCR-013`)**
+   - Akademik memilih jenjang soal, lalu menambah, mengedit, atau menghapus butir soal.
 
 ---
 
@@ -174,23 +176,23 @@ Identitas visual mengadopsi warna asli logo resmi **Up Speaking Learning Centre*
 - `SCR-003`: Student Test Sheet (Topbar sticky: hitung mundur `CMP-003`, Status Koneksi `CMP-004`; konten soal/gambar & opsi teks `CMP-002`; palet soal `CMP-001`).
 - `SCR-004`: Student Result & Summary (Konfirmasi Selesai & Kartu Level Resmi jika sudah final).
 
-### 8.2 Layar Staf (Admin & Tutor UI)
+### 8.2 Layar Staf (Admin & Akademik UI)
 - Layout Dasar Staf: **Sidebar Navigasi di Sisi Kiri (`CMP-005`)**, gaya visual minimalis, warna Brand Primary (`#3D98D6`).
 - **`SCR-006`: Admin Dashboard (Metrik & Aksi Cepat):**
   - Kartu Metrik: Total Siswa, Belum Mulai, Sedang Tes, Selesai.
-  - Aksi Cepat: `+ Daftarkan Siswa`, `+ Tambah Akun Tutor`, `+ Tambah Butir Soal`, `Buka Laporan`.
+  - Aksi Cepat: `+ Daftarkan Siswa`, `+ Tambah Akun Akademik`, `+ Tambah Butir Soal`, `Buka Laporan`.
 - **`SCR-007`: Admin Kelola Siswa:**
   - Pendaftaran siswa, tabel status, dan tombol `Reset Tes`.
-- **`SCR-014`: Admin Kelola Tutor (Manajemen Akun Pengajar):**
-  - Action Bar: Tombol `+ Tambah Akun Tutor`.
-  - Modal Form: Nama Lengkap, Email, Password Sementara, Pilihan Jenjang (SD / SMP / SMA / UMUM).
-  - Tabel Tutor: Nama, Email, Jenjang Pengampu, Tanggal Dibuat, Aksi.
+- **`SCR-014`: Admin Kelola Akademik (Manajemen Akun):**
+  - Action Bar: Tombol `+ Tambah Akun Akademik`.
+  - Modal Form: Nama Lengkap, Email, Password Sementara.
+  - Tabel Akademik: Nama, Email, Tanggal Dibuat, Aksi.
 - **`SCR-008`: Admin Hasil & Laporan:** Rekap nilai & Tombol Export Excel / PDF.
 - **`SCR-009`: Admin Bank Soal:** CRUD soal 2–5 opsi untuk seluruh jenjang; form menyediakan pratinjau gambar yang bisa dihapus atau diganti.
-- **`SCR-010`: Tutor Dashboard:** Metrik evaluasi jenjang binaan & Aksi Cepat.
-- **`SCR-011`: Tutor Penilaian Siswa:** Tabel review, modal evaluasi ringkas `CMP-007` dengan peninjauan lembar jawaban siswa (*collapsible drawer*), penetapan level resmi mandiri tanpa input catatan berlebih.
-- **`SCR-012`: Tutor Laporan & Rekap:** Rekap nilai jenjang & Tombol Export Excel / PDF.
-- **`SCR-013`: Tutor Bank Soal:** CRUD soal khusus jenjang tutor. Jenjang pada form mengikuti akun tutor dan tidak dapat dipilih manual.
+- **`SCR-010`: Dashboard Akademik:** Metrik evaluasi lintas jenjang & Aksi Cepat.
+- **`SCR-011`: Evaluasi Siswa:** Tabel review lintas jenjang, modal evaluasi ringkas `CMP-007` dengan peninjauan lembar jawaban siswa (*collapsible drawer*), penetapan level sesuai jenjang siswa.
+- **`SCR-012`: Laporan & Rekap Akademik:** Rekap nilai lintas jenjang & Tombol Export Excel / PDF.
+- **`SCR-013`: Bank Soal Akademik:** CRUD soal seluruh jenjang; jenjang soal dapat dipilih saat mengelola soal.
   - Unggahan gambar opsional mendukung JPG, PNG, atau WebP hingga 2 MB; gambar tampil pada lembar tes siswa.
 
 ---
@@ -213,13 +215,13 @@ Identitas visual mengadopsi warna asli logo resmi **Up Speaking Learning Centre*
 | **FR-012** | Semua soal aktif di bank soal diujikan | Pemuatan seluruh array soal aktif di `SCR-003` |
 | **FR-013** | Filter siswa Perlu Dinilai vs Selesai | Tab filter status pada `SCR-011` |
 | **FR-014** | Pilihan level sesuai jenjang siswa | Opsi dari `placement_levels`; level tersimpan dipilih otomatis saat evaluasi dibuka kembali |
-| **FR-015** | Penetapan level final resmi oleh Tutor | Form penetapan level mandiri dengan peninjauan butir soal pada modal `CMP-007` (`SCR-011`) |
-| **FR-016** | Ekspor laporan ke Excel & PDF | Tombol ekspor pada `SCR-008` (Admin) & `SCR-012` (Tutor) |
-| **FR-017** | Admin mendaftarkan akun Tutor baru | Layar `SCR-014` (Admin Kelola Tutor) & Quick Action `SCR-006` |
+| **FR-015** | Penetapan level final resmi oleh Akademik | Form penetapan level sesuai jenjang siswa dengan peninjauan butir soal pada modal `CMP-007` (`SCR-011`) |
+| **FR-016** | Ekspor laporan ke Excel & PDF | Tombol ekspor pada `SCR-008` (Admin) & `SCR-012` (Akademik) |
+| **FR-017** | Admin mendaftarkan akun Akademik tanpa jenjang | Layar `SCR-014` (Admin Kelola Akademik) & Quick Action `SCR-006` |
 
 ---
 
 ## 10. Readiness Checklist
-- [x] Layar `SCR-014` (Admin Kelola Tutor) telah dirancang untuk pembuatan akun pengajar secara mandiri.
-- [x] Tombol Aksi Cepat (*Quick Actions*) Admin diperbarui mencakup pembuatan akun tutor.
+- [x] Layar `SCR-014` (Admin Kelola Akademik) dirancang untuk pembuatan akun staf tanpa penugasan jenjang.
+- [x] Tombol Aksi Cepat (*Quick Actions*) Admin mencakup pembuatan akun Akademik.
 - [x] Seluruh kebutuhan fungsional `FR-001` s/d `FR-017` terpetakan lengkap ke 14 layar antarmuka.

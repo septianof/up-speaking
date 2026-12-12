@@ -167,9 +167,9 @@ export default function AdminDashboardPage() {
             </div>
           </button>
 
-          {/* Tambah Akun Tutor */}
+          {/* Tambah Akun Akademik */}
           <Link
-            href="/staff/admin/tutors"
+            href="/staff/admin/academics"
             className="flex items-center gap-3.5 p-4 rounded-2xl bg-surface-white border border-surface-border hover:border-slate-300 hover:shadow-card transition-all text-left group"
           >
             <div className="h-10 w-10 rounded-xl bg-surface-subtle text-text-muted flex items-center justify-center shrink-0 group-hover:bg-slate-200 transition-colors">
@@ -177,7 +177,7 @@ export default function AdminDashboardPage() {
             </div>
             <div>
               <p className="text-sm font-bold text-text-primary">
-                Tambah Akun Tutor
+                Tambah Akun Akademik
               </p>
               <p className="text-xs text-text-muted">Daftarkan akun pengajar</p>
             </div>

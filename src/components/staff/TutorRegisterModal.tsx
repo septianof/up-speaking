@@ -5,7 +5,6 @@ import { CheckCircle2 } from "lucide-react";
 import { Modal } from "@/components/ui/Modal";
 import { Input } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
-import { TargetLevel } from "@/types/student";
 import { TutorAccount } from "@/lib/mock-tutors";
 
 interface TutorRegisterModalProps {
@@ -20,7 +19,7 @@ const EMAIL_REGEX =
 
 function generateRandomTempPassword(): string {
   const chars = "abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789!@#$";
-  let pass = "UpTutor";
+  let pass = "UpAcademic";
   for (let i = 0; i < 5; i++) {
     pass += chars.charAt(Math.floor(Math.random() * chars.length));
   }
@@ -37,7 +36,6 @@ export const TutorRegisterModal: React.FC<TutorRegisterModalProps> = ({
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [tempPassword, setTempPassword] = useState("");
-  const [targetLevel, setTargetLevel] = useState<TargetLevel>("SD");
   const [errors, setErrors] = useState<{ fullName?: string; email?: string; tempPassword?: string }>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -47,13 +45,11 @@ export const TutorRegisterModal: React.FC<TutorRegisterModalProps> = ({
     if (initialTutor) {
       setFullName(initialTutor.fullName);
       setEmail(initialTutor.email);
-      setTargetLevel(initialTutor.targetLevel);
       setTempPassword(""); // Kosongkan saat edit karena opsional
     } else {
       setFullName("");
       setEmail("");
       setTempPassword(generateRandomTempPassword());
-      setTargetLevel("SD");
     }
     setErrors({});
     setFormError(null);
@@ -64,13 +60,13 @@ export const TutorRegisterModal: React.FC<TutorRegisterModalProps> = ({
     const newErrors: { fullName?: string; email?: string; tempPassword?: string } = {};
 
     if (!fullName.trim()) {
-      newErrors.fullName = "Nama lengkap tutor wajib diisi";
+      newErrors.fullName = "Nama lengkap Akademik wajib diisi";
     } else if (fullName.trim().length < 3) {
       newErrors.fullName = "Nama lengkap minimal 3 karakter";
     }
 
     if (!email.trim()) {
-      newErrors.email = "Email tutor wajib diisi";
+      newErrors.email = "Email Akademik wajib diisi";
     } else if (!EMAIL_REGEX.test(email.trim())) {
       newErrors.email = "Format domain email tidak valid (gunakan .com, .id, dsb.)";
     }
@@ -93,7 +89,7 @@ export const TutorRegisterModal: React.FC<TutorRegisterModalProps> = ({
     setIsSubmitting(true);
     setFormError(null);
     try {
-      const url = "/api/admin/tutors";
+      const url = "/api/admin/academics";
       const method = isEditing ? "PUT" : "POST";
       const bodyPayload = isEditing
         ? {
@@ -101,13 +97,11 @@ export const TutorRegisterModal: React.FC<TutorRegisterModalProps> = ({
             fullName: fullName.trim(),
             email: email.trim(),
             password: tempPassword ? tempPassword.trim() : undefined,
-            role: `TUTOR_${targetLevel}`,
           }
         : {
             fullName: fullName.trim(),
             email: email.trim(),
             password: tempPassword,
-            role: `TUTOR_${targetLevel}`,
           };
 
       const res = await fetch(url, {
@@ -121,7 +115,7 @@ export const TutorRegisterModal: React.FC<TutorRegisterModalProps> = ({
       if (!res.ok) {
         const errorMsg =
           data.error ||
-          (isEditing ? "Gagal memperbarui akun tutor." : "Gagal membuat akun tutor.");
+          (isEditing ? "Gagal memperbarui akun Akademik." : "Gagal membuat akun Akademik.");
         if (errorMsg.toLowerCase().includes("email")) {
           setErrors({ email: errorMsg });
         } else {
@@ -132,8 +126,8 @@ export const TutorRegisterModal: React.FC<TutorRegisterModalProps> = ({
 
       setSuccessMessage(
         isEditing
-          ? `Akun pengajar ${data.tutor.fullName} berhasil diperbarui!`
-          : `Akun tutor untuk ${data.tutor.fullName} berhasil dibuat!`
+          ? `Akun Akademik ${data.tutor.fullName} berhasil diperbarui!`
+          : `Akun Akademik untuk ${data.tutor.fullName} berhasil dibuat!`
       );
       setTimeout(() => {
         setSuccessMessage(null);
@@ -143,8 +137,8 @@ export const TutorRegisterModal: React.FC<TutorRegisterModalProps> = ({
     } catch {
       setFormError(
         isEditing
-          ? "Terjadi kendala jaringan saat memperbarui data tutor."
-          : "Terjadi kendala jaringan saat mendaftarkan tutor."
+          ? "Terjadi kendala jaringan saat memperbarui data Akademik."
+          : "Terjadi kendala jaringan saat mendaftarkan Akademik."
       );
     } finally {
       setIsSubmitting(false);
@@ -160,11 +154,11 @@ export const TutorRegisterModal: React.FC<TutorRegisterModalProps> = ({
           onClose();
         }
       }}
-      title={isEditing ? "Edit Akun Tutor" : "Tambah Akun Tutor"}
+      title={isEditing ? "Edit Akun Akademik" : "Tambah Akun Akademik"}
       description={
         isEditing
-          ? "Perbarui informasi akun dan jenjang pengampu pengajar."
-          : "Daftarkan akun staf pengajar untuk evaluasi placement test."
+          ? "Perbarui informasi akun Akademik."
+          : "Daftarkan akun staf Akademik untuk placement test."
       }
       maxWidth="md"
     >
@@ -175,7 +169,7 @@ export const TutorRegisterModal: React.FC<TutorRegisterModalProps> = ({
           </div>
           <p className="text-base font-semibold text-text-primary">{successMessage}</p>
           <p className="text-xs text-text-muted mt-1">
-            Perubahan telah aktif dan pengajar dapat login melalui portal staf.
+            Perubahan telah aktif dan staf Akademik dapat login melalui portal staf.
           </p>
         </div>
       ) : (
@@ -188,7 +182,7 @@ export const TutorRegisterModal: React.FC<TutorRegisterModalProps> = ({
               {formError}
             </div>
           )}
-          {/* Nama Tutor */}
+          {/* Nama Akademik */}
           <div>
             <label className="block text-sm font-medium text-text-secondary mb-1.5">
               Nama lengkap <span className="text-accent-500">*</span>
@@ -207,14 +201,14 @@ export const TutorRegisterModal: React.FC<TutorRegisterModalProps> = ({
             />
           </div>
 
-          {/* Email Tutor */}
+          {/* Email Akademik */}
           <div>
             <label className="block text-sm font-medium text-text-secondary mb-1.5">
               Email <span className="text-accent-500">*</span>
             </label>
             <Input
               type="email"
-              placeholder="sarah.tutor@upspeaking.com"
+              placeholder="sarah.akademik@upspeaking.com"
               value={email}
               onChange={(e) => {
                 setEmail(e.target.value);
@@ -231,13 +225,13 @@ export const TutorRegisterModal: React.FC<TutorRegisterModalProps> = ({
               {isEditing ? "Ganti Password Baru (Opsional)" : (
                 <>
                   Password sementara <span className="text-accent-500">*</span>{" "}
-                  <span className="text-[11px] text-text-muted font-normal">— sampaikan ke tutor</span>
+                  <span className="text-[11px] text-text-muted font-normal">— sampaikan ke staf Akademik</span>
                 </>
               )}
             </label>
             <Input
               type="text"
-              placeholder={isEditing ? "Kosongkan jika tidak ingin mengubah password" : "TutorUp2026!"}
+              placeholder={isEditing ? "Kosongkan jika tidak ingin mengubah password" : "AcademicUp2026!"}
               value={tempPassword}
               onChange={(e) => {
                 setTempPassword(e.target.value);
@@ -246,16 +240,6 @@ export const TutorRegisterModal: React.FC<TutorRegisterModalProps> = ({
               error={errors.tempPassword}
               className="text-sm font-mono"
             />
-          </div>
-
-          {/* Jenjang Pengampu */}
-          <div>
-            <label className="block text-sm font-medium text-text-secondary mb-1.5">
-              Jenjang pengampu <span className="text-accent-500">*</span>
-            </label>
-            <select value={targetLevel} onChange={(e) => setTargetLevel(e.target.value as TargetLevel)} className="w-full rounded-xl border border-surface-border bg-white px-3 py-2.5 text-sm">
-              <option value="SD">SD</option><option value="SMP">SMP</option><option value="SMA">SMA</option><option value="UMUM">Umum</option>
-            </select>
           </div>
 
           {/* Form Actions */}
@@ -275,7 +259,7 @@ export const TutorRegisterModal: React.FC<TutorRegisterModalProps> = ({
               size="md"
               isLoading={isSubmitting}
             >
-              {isEditing ? "Simpan Perubahan" : "Simpan Akun Tutor"}
+              {isEditing ? "Simpan Perubahan" : "Simpan Akun Akademik"}
             </Button>
           </div>
         </form>

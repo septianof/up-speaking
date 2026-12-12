@@ -17,21 +17,19 @@ import { Modal } from "@/components/ui/Modal";
 import { Pagination } from "@/components/ui/Pagination";
 import { TutorRegisterModal } from "@/components/staff/TutorRegisterModal";
 import { TutorAccount } from "@/lib/mock-tutors";
-import { TargetLevel } from "@/types/student";
 import { fetcher } from "@/lib/fetcher";
 
 interface ApiTutor {
   id: string;
   fullName: string;
   email: string;
-  targetLevel: TargetLevel;
+  role: "ACADEMIC";
   evaluationCount?: number;
   createdAt: string;
 }
 
 export default function AdminTutorsPage() {
   const [searchQuery, setSearchQuery] = useState("");
-  const [selectedLevel, setSelectedLevel] = useState<string>("ALL");
 
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(10);
@@ -42,7 +40,7 @@ export default function AdminTutorsPage() {
 
   // SWR: Otomatis cache-first dengan revalidasi fokus
   const { data, isLoading, isValidating, mutate } = useSWR<{ tutors: ApiTutor[] }>(
-    "/api/admin/tutors",
+    "/api/admin/academics",
     fetcher,
     { revalidateOnFocus: true }
   );
@@ -52,7 +50,7 @@ export default function AdminTutorsPage() {
       id: t.id,
       fullName: t.fullName,
       email: t.email,
-      targetLevel: t.targetLevel,
+      role: t.role,
       evaluationCount: t.evaluationCount || 0,
       createdAt: t.createdAt,
       isActive: true,
@@ -63,7 +61,7 @@ export default function AdminTutorsPage() {
   // Reset pagination ke halaman 1 saat filter atau pencarian berubah
   useEffect(() => {
     setCurrentPage(1);
-  }, [searchQuery, selectedLevel]);
+  }, [searchQuery]);
 
   const filteredTutors = useMemo(() => {
     return tutors.filter((tut) => {
@@ -71,12 +69,9 @@ export default function AdminTutorsPage() {
         tut.fullName.toLowerCase().includes(searchQuery.toLowerCase()) ||
         tut.email.toLowerCase().includes(searchQuery.toLowerCase());
 
-      const matchLevel =
-        selectedLevel === "ALL" || tut.targetLevel === selectedLevel;
-
-      return matchSearch && matchLevel;
+      return matchSearch;
     });
-  }, [tutors, searchQuery, selectedLevel]);
+  }, [tutors, searchQuery]);
 
   // Hitung total halaman dan data tutor terpaginasi
   const totalPages = Math.max(1, Math.ceil(filteredTutors.length / itemsPerPage));
@@ -88,7 +83,7 @@ export default function AdminTutorsPage() {
   const handleDeleteConfirm = async () => {
     if (!deleteTargetTutor) return;
     try {
-      const res = await fetch(`/api/admin/tutors?id=${deleteTargetTutor.id}`, {
+      const res = await fetch(`/api/admin/academics?id=${deleteTargetTutor.id}`, {
         method: "DELETE",
       });
       if (res.ok) {
@@ -101,21 +96,6 @@ export default function AdminTutorsPage() {
     } catch {
       alert("Terjadi kendala jaringan saat menghapus akun pengajar.");
     }
-  };
-
-  const getLevelBadge = (level: TargetLevel) => {
-    if (level === "SD") {
-      return (
-        <span className="inline-flex items-center text-xs font-medium text-primary-700 bg-primary-50 px-2 py-0.5 rounded border border-primary-100 whitespace-nowrap">
-          {level}
-        </span>
-      );
-    }
-    return (
-      <span className="inline-flex items-center text-xs font-medium text-text-secondary bg-surface-subtle px-2 py-0.5 rounded border border-surface-border whitespace-nowrap">
-        {level}
-      </span>
-    );
   };
 
   const formatDate = (isoStr: string) => {
@@ -137,10 +117,10 @@ export default function AdminTutorsPage() {
       <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 pb-2 border-b border-surface-border">
         <div>
           <h1 className="text-xl sm:text-2xl font-black text-text-primary">
-            Kelola Akun Tutor
+            Kelola Akun Akademik
           </h1>
           <p className="text-xs sm:text-sm text-text-muted mt-1">
-            Daftarkan tutor baru, perbarui jenjang penugasan, atau kelola akun tutor.
+            Daftarkan dan kelola akun Akademik yang bertugas lintas jenjang.
           </p>
         </div>
 
@@ -167,48 +147,35 @@ export default function AdminTutorsPage() {
             className="shrink-0 gap-2 text-xs sm:text-sm"
           >
             <UserPlus className="h-4 w-4" />
-            Tambah Akun Tutor
+            Tambah Akun Akademik
           </Button>
         </div>
       </div>
 
       {/* Filter and Search */}
       <div>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-          <div className="md:col-span-2 relative">
-            <Input
-              type="text"
-              placeholder="Cari berdasarkan nama atau email tutor..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-10 text-xs sm:text-sm"
-            />
-            <Search className="absolute left-3.5 top-3 h-4 w-4 text-text-muted pointer-events-none" />
-          </div>
-
-          <div>
-            <select
-              value={selectedLevel}
-              onChange={(e) => setSelectedLevel(e.target.value)}
-              className="w-full rounded-xl border border-surface-border bg-surface-white px-3 py-2 text-xs sm:text-sm font-medium text-text-primary focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500"
-            >
-              <option value="ALL">Semua Jenjang Pengampu</option>
-              <option value="SD">SD</option><option value="SMP">SMP</option><option value="SMA">SMA</option><option value="UMUM">Umum</option>
-            </select>
-          </div>
+        <div className="relative">
+          <Input
+            type="text"
+            placeholder="Cari berdasarkan nama atau email Akademik..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="pl-10 text-xs sm:text-sm"
+          />
+          <Search className="absolute left-3.5 top-3 h-4 w-4 text-text-muted pointer-events-none" />
         </div>
       </div>
 
       {/* Table */}
       <div className="rounded-2xl bg-surface-white shadow-card border border-surface-border overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[650px] text-left border-collapse">
+          <table className="w-full min-w-[600px] text-left border-collapse">
             <thead>
               <tr className="bg-surface-subtle/80 border-b border-surface-border text-xs font-bold text-text-muted uppercase tracking-wider">
                 <th className="py-3.5 px-4 w-12 text-center whitespace-nowrap">No</th>
-                <th className="py-3.5 px-4 whitespace-nowrap">Nama Tutor</th>
+                <th className="py-3.5 px-4 whitespace-nowrap">Nama Akademik</th>
                 <th className="py-3.5 px-4 whitespace-nowrap">Email</th>
-                <th className="py-3.5 px-4 whitespace-nowrap">Jenjang</th>
+                <th className="py-3.5 px-4 whitespace-nowrap">Peran</th>
                 <th className="py-3.5 px-4 whitespace-nowrap">Terdaftar</th>
                 <th className="py-3.5 px-4 text-center w-28 whitespace-nowrap">Aksi</th>
               </tr>
@@ -217,15 +184,15 @@ export default function AdminTutorsPage() {
               {isLoading ? (
                 <tr>
                   <td colSpan={6} className="py-12 text-center text-text-muted">
-                    <p className="font-medium">Memuat data akun tutor...</p>
+                    <p className="font-medium">Memuat data akun Akademik...</p>
                   </td>
                 </tr>
               ) : tutors.length === 0 ? (
                 <tr>
                   <td colSpan={6} className="py-12 text-center text-text-muted">
                     <GraduationCap className="h-8 w-8 mx-auto mb-2 opacity-30" />
-                    <p className="font-semibold text-text-primary text-sm mb-1">Belum ada akun tutor terdaftar.</p>
-                    <p className="text-xs text-text-muted mb-4">Daftarkan akun pengajar baru untuk salah satu dari empat jenjang.</p>
+                    <p className="font-semibold text-text-primary text-sm mb-1">Belum ada akun Akademik terdaftar.</p>
+                    <p className="text-xs text-text-muted mb-4">Daftarkan akun Akademik untuk mengelola tes lintas jenjang.</p>
                     <Button
                       type="button"
                       variant="primary"
@@ -237,7 +204,7 @@ export default function AdminTutorsPage() {
                       className="gap-2"
                     >
                       <UserPlus className="h-4 w-4" />
-                      Tambah Akun Tutor
+                      Tambah Akun Akademik
                     </Button>
                   </td>
                 </tr>
@@ -245,12 +212,11 @@ export default function AdminTutorsPage() {
                 <tr>
                   <td colSpan={6} className="py-12 text-center text-text-muted">
                     <GraduationCap className="h-8 w-8 mx-auto mb-2 opacity-30" />
-                    <p className="font-medium">Tidak ada akun tutor yang cocok dengan filter pencarian.</p>
+                    <p className="font-medium">Tidak ada akun Akademik yang cocok dengan pencarian.</p>
                     <button
                       type="button"
                       onClick={() => {
                         setSearchQuery("");
-                        setSelectedLevel("ALL");
                       }}
                       className="mt-2 text-xs text-primary-600 hover:underline font-semibold"
                     >
@@ -274,7 +240,7 @@ export default function AdminTutorsPage() {
                         {tut.email}
                       </td>
                       <td className="py-3.5 px-4 whitespace-nowrap">
-                        {getLevelBadge(tut.targetLevel)}
+                        Akademik
                       </td>
                       <td className="py-3.5 px-4 text-xs text-text-muted whitespace-nowrap">
                         {formatDate(tut.createdAt)}
@@ -286,7 +252,7 @@ export default function AdminTutorsPage() {
                             type="button"
                             onClick={() => setEditTargetTutor(tut)}
                             className="p-1.5 rounded-lg text-text-muted hover:text-indigo-600 hover:bg-indigo-50 border border-transparent hover:border-indigo-200 transition-colors"
-                            title="Edit profil atau jenjang tutor"
+                            title="Edit akun Akademik"
                           >
                             <Pencil className="h-4 w-4" />
                           </button>
@@ -296,7 +262,7 @@ export default function AdminTutorsPage() {
                             type="button"
                             onClick={() => setDeleteTargetTutor(tut)}
                             className="p-1.5 rounded-lg text-text-muted hover:text-accent-600 hover:bg-accent-50 border border-transparent hover:border-accent-200 transition-colors"
-                            title="Hapus akun tutor"
+                            title="Hapus akun Akademik"
                           >
                             <Trash2 className="h-4 w-4" />
                           </button>
@@ -326,7 +292,7 @@ export default function AdminTutorsPage() {
         </div>
       </div>
 
-      {/* Modal Tambah / Edit Tutor */}
+      {/* Modal Tambah / Edit Akademik */}
       <TutorRegisterModal
         isOpen={isRegisterOpen || Boolean(editTargetTutor)}
         initialTutor={editTargetTutor}
@@ -337,11 +303,11 @@ export default function AdminTutorsPage() {
         onSuccess={() => mutate()}
       />
 
-      {/* Modal Hapus Akun Tutor */}
+      {/* Modal Hapus Akun Akademik */}
       <Modal
         isOpen={Boolean(deleteTargetTutor)}
         onClose={() => setDeleteTargetTutor(null)}
-        title="Hapus Akun Tutor"
+        title="Hapus Akun Akademik"
         maxWidth="sm"
       >
         <div className="space-y-4 pt-1">

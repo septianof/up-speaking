@@ -23,14 +23,14 @@ export default function StaffLoginPage() {
 
       if (redirectTarget && redirectTarget.startsWith("/staff/")) {
         if (redirectTarget.startsWith("/staff/admin") && staff.role !== "ADMIN") {
-          router.replace("/staff/tutor/dashboard");
+          router.replace("/staff/academic/dashboard");
         } else {
           router.replace(redirectTarget);
         }
       } else if (staff.role === "ADMIN") {
         router.replace("/staff/admin/dashboard");
       } else {
-        router.replace("/staff/tutor/dashboard");
+        router.replace("/staff/academic/dashboard");
       }
     }
   }, [router]);
@@ -72,14 +72,14 @@ export default function StaffLoginPage() {
 
       if (redirectTarget && redirectTarget.startsWith("/staff/")) {
         if (redirectTarget.startsWith("/staff/admin") && data.user.role !== "ADMIN") {
-          router.push("/staff/tutor/dashboard");
+          router.push("/staff/academic/dashboard");
         } else {
           router.push(redirectTarget);
         }
       } else if (data.user.role === "ADMIN") {
         router.push("/staff/admin/dashboard");
       } else {
-        router.push("/staff/tutor/dashboard");
+        router.push("/staff/academic/dashboard");
       }
     } catch {
       setError("Terjadi kendala jaringan saat proses autentikasi. Silakan coba lagi.");
@@ -107,7 +107,7 @@ export default function StaffLoginPage() {
               Masuk ke Dashboard
             </h1>
             <p className="text-xs text-text-muted mt-1">
-              Khusus portal Admin dan Tutor Up Speaking
+              Khusus portal Admin dan Akademik Up Speaking
             </p>
           </div>
 

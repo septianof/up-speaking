@@ -9,7 +9,7 @@ export const revalidate = 0
 
 export async function GET(request: Request) {
   try {
-    const auth = await verifyStaffAuth(['ADMIN', 'TUTOR'])
+    const auth = await verifyStaffAuth(['ACADEMIC'])
     if (!auth.isAuthorized) {
       return auth.errorResponse
     }
@@ -19,10 +19,8 @@ export async function GET(request: Request) {
     const status = searchParams.get('status') || 'ALL'
     const search = searchParams.get('search') || ''
 
-    // SEC-002: Jika bukan Admin, paksa filter jenjang sesuai peran tutor pengampu
-    let enforcedLevel = level
-    if (auth.profile.role !== 'ADMIN') {
-      enforcedLevel = auth.profile.role.slice(6)
+    if (level !== 'ALL' && !['SD', 'SMP', 'SMA', 'UMUM'].includes(level)) {
+      return NextResponse.json({ error: 'Jenjang tidak valid' }, { status: 400 })
     }
 
     const supabase = createAdminClient()
@@ -46,7 +44,7 @@ export async function GET(request: Request) {
             id,
             level_id,
             placement_levels ( level_name ),
-            tutor_notes,
+            academic_notes,
             finalized_at,
             profiles (
               full_name
@@ -56,8 +54,8 @@ export async function GET(request: Request) {
       `)
       .order('created_at', { ascending: false })
 
-    if (enforcedLevel !== 'ALL') {
-      query = query.eq('target_level', enforcedLevel)
+    if (level !== 'ALL') {
+      query = query.eq('target_level', level)
     }
 
     const sanitizedSearch = search.trim().replace(/[,()]/g, '')
@@ -77,7 +75,7 @@ export async function GET(request: Request) {
       )
     }
 
-    interface TutorProfile {
+    interface AcademicProfile {
       full_name: string
     }
 
@@ -85,9 +83,9 @@ export async function GET(request: Request) {
       id: string
       level_id: string
       placement_levels?: { level_name: string } | { level_name: string }[]
-      tutor_notes: string | null
+      academic_notes: string | null
       finalized_at: string
-      profiles?: TutorProfile
+      profiles?: AcademicProfile
     }
 
     interface TutorSessionData {
@@ -111,8 +109,8 @@ export async function GET(request: Request) {
       elapsedSeconds: number
       submittedAt: string | null
       assignedLevel: string | null
-      tutorNotes: string | null
-      tutorName: string | null
+      academicNotes: string | null
+      academicName: string | null
       finalizedAt: string | null
       createdAt: string
     }
@@ -134,8 +132,8 @@ export async function GET(request: Request) {
       const evalData = normalizeSingleRelation(
         session?.placement_evaluations as unknown as EvalInfo | EvalInfo[]
       )
-      const tutorProfile = normalizeSingleRelation(
-        evalData?.profiles as unknown as TutorProfile | TutorProfile[]
+      const academicProfile = normalizeSingleRelation(
+        evalData?.profiles as unknown as AcademicProfile | AcademicProfile[]
       )
 
       evaluationList.push({
@@ -149,8 +147,8 @@ export async function GET(request: Request) {
         elapsedSeconds: session?.elapsed_seconds ?? 0,
         submittedAt: session?.submitted_at || session?.started_at || null,
         assignedLevel: normalizeSingleRelation(evalData?.placement_levels as { level_name: string } | { level_name: string }[])?.level_name || null,
-        tutorNotes: evalData?.tutor_notes || null,
-        tutorName: tutorProfile?.full_name || null,
+        academicNotes: evalData?.academic_notes || null,
+        academicName: academicProfile?.full_name || null,
         finalizedAt: evalData?.finalized_at || null,
         createdAt: st.created_at,
       })

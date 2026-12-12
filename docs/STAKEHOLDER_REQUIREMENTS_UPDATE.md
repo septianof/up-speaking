@@ -2,13 +2,14 @@
 
 Dokumen ini mencatat keputusan stakeholder terbaru. Jika ada uraian rancangan lama yang belum diperbarui di PRD, Technical Spec, UI/UX Design Brief, Task Breakdown, atau Test Report, gunakan keputusan di sini sebagai acuan sampai dokumen terkait diselaraskan.
 
-**Status:** baseline 140 soal dan 13 gambar telah diimpor dan diverifikasi pada project Supabase uji. Pada 2 Desember 2026, stakeholder menetapkan daftar level terbaru dan durasi tes 30 menit; migrasi serta pembaruan konfigurasi untuk keputusan ini berada di branch fitur dan belum diterapkan ke database.
+**Status:** baseline 140 soal dan 13 gambar telah diimpor dan diverifikasi pada project Supabase uji. Pada 2 Desember 2026, stakeholder menetapkan daftar level terbaru dan durasi tes 30 menit. Pada 11 Desember 2026, stakeholder menetapkan bahwa evaluasi dan pengelolaan bank soal dilakukan oleh Akademik untuk semua jenjang.
 
 ## Jenjang dan role
 
 - Target level siswa dan soal: `SD`, `SMP`, `SMA`, `UMUM`.
-- Role staf: `ADMIN`, `TUTOR_SD`, `TUTOR_SMP`, `TUTOR_SMA`, `TUTOR_UMUM`.
-- Tutor hanya dapat melihat dan mengevaluasi siswa pada jenjang yang sama. Pengecekan dilakukan di API server. Evaluasi hanya boleh disimpan tutor; Admin tidak mengevaluasi.
+- Role staf: `ADMIN` dan `ACADEMIC` (ditampilkan sebagai **Akademik**).
+- Akademik dapat melihat dan mengevaluasi siswa dari semua jenjang. Pemeriksaan akses dilakukan di API server. Evaluasi hanya boleh disimpan oleh Akademik; Admin tidak mengevaluasi.
+- Admin mengelola akun Akademik. Akun Akademik tidak memiliki jenjang penugasan.
 - Soal tidak dipakai bersama lintas jenjang. Bank soal mengambil seluruh soal aktif jenjang siswa.
 
 ## Level penempatan
@@ -26,9 +27,9 @@ Level disimpan di `placement_levels` (`id`, `target_level`, `level_name`, `sort_
 
 - SD membutuhkan total 40 soal, termasuk 13 soal bergambar. SMP dan SMA masing-masing 30 soal; UMUM 40 soal. Semua pilihan ganda dengan pilihan jawaban berupa teks.
 - `questions.image_url` opsional untuk semua jenjang. Gambar soal disimpan di bucket publik Supabase Storage `question-images`.
-- Admin dan tutor semua jenjang dapat mengunggah gambar berformat JPG, PNG, atau WebP dengan ukuran maksimal 2 MB. Dataset awal saat ini hanya memiliki 13 soal bergambar untuk SD.
+- Admin dan Akademik dapat mengelola bank soal semua jenjang dan mengunggah gambar berformat JPG, PNG, atau WebP dengan ukuran maksimal 2 MB. Dataset awal saat ini hanya memiliki 13 soal bergambar untuk SD.
 - Dataset awal sudah dimasukkan menggunakan `scripts/reset-test-baseline.mjs`: 140 soal (SD 40, SMP 30, SMA 30, UMUM 40) dan 13 gambar (SD). Skrip dapat dipakai ulang untuk mereset database uji ke baseline; skrip hanya mengambil data yang dipakai aplikasi dan tidak mengimpor `skill`, `indicator`, atau `level` dari CSV.
-- Saat reset baseline dijalankan, data QA siswa/tutor/tes dihapus; satu akun Admin dan 17 level penempatan dipertahankan. Lihat [panduan impor dan reset](DATASET_IMPORT.md).
+- Saat reset baseline dijalankan, data QA siswa/staf/tes dihapus; satu akun Admin dan 17 level penempatan dipertahankan. Lihat [panduan impor dan reset](DATASET_IMPORT.md).
 
 ## Waktu dan penyelesaian
 
@@ -41,8 +42,8 @@ Level disimpan di `placement_levels` (`id`, `target_level`, `level_name`, `sort_
 
 ## Reset sesi dan migrasi
 
-Soft reset Admin mempertahankan alur saat ini: sesi lama ditandai `RESET`; sesi baru dibuat saat siswa memulai tes kembali. Migrasi level terbaru menghapus data QA siswa/sesi/jawaban/evaluasi dan akun tutor, serta mempertahankan satu akun Admin dan seluruh bank soal beserta opsinya. Migrasi ini bersifat destruktif dan hanya boleh diterapkan pada database uji yang dipastikan benar.
+Soft reset Admin mempertahankan alur saat ini: sesi lama ditandai `RESET`; sesi baru dibuat saat siswa memulai tes kembali. Migrasi role Akademik mengganti role tutor lama menjadi `ACADEMIC` tanpa menghapus soal atau mengubah level penempatan. Migrasi hanya diterapkan setelah identitas database tujuan dipastikan.
 
 ## Konfigurasi dan tindak lanjut
 
-Salin `TEST_DURATION_MINUTES=30` dan `OFFLINE_SYNC_GRACE_SECONDS=120` dari `.env.example` ke konfigurasi server. Pastikan konfigurasi server deployment juga memakai durasi 30 menit setelah rilis. Jalankan migrasi hanya setelah identitas database uji dikonfirmasi. Jangan gunakan `supabase/seed.sql` untuk membuat data siswa, tutor, atau soal dummy.
+Salin `TEST_DURATION_MINUTES=30` dan `OFFLINE_SYNC_GRACE_SECONDS=120` dari `.env.example` ke konfigurasi server. Pastikan konfigurasi server deployment juga memakai durasi 30 menit setelah rilis. Terapkan migrasi role setelah identitas database tujuan dikonfirmasi. Jangan gunakan `supabase/seed.sql` untuk membuat data siswa, staf Akademik, atau soal dummy.

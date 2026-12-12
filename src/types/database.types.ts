@@ -18,24 +18,24 @@ export type Database = {
           id: string
           level_id: string
           session_id: string
-          tutor_id: string
-          tutor_notes: string | null
+          academic_id: string
+          academic_notes: string | null
         }
         Insert: {
           finalized_at?: string
           id?: string
           level_id: string
           session_id: string
-          tutor_id: string
-          tutor_notes?: string | null
+          academic_id: string
+          academic_notes?: string | null
         }
         Update: {
           finalized_at?: string
           id?: string
           level_id?: string
           session_id?: string
-          tutor_id?: string
-          tutor_notes?: string | null
+          academic_id?: string
+          academic_notes?: string | null
         }
         Relationships: [
           {
@@ -53,8 +53,8 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "placement_evaluations_tutor_id_fkey"
-            columns: ["tutor_id"]
+            foreignKeyName: "placement_evaluations_academic_id_fkey"
+            columns: ["academic_id"]
             isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
@@ -67,21 +67,21 @@ export type Database = {
           email: string
           full_name: string
           id: string
-          role: string
+          role: 'ADMIN' | 'ACADEMIC'
         }
         Insert: {
           created_at?: string
           email: string
           full_name: string
           id: string
-          role: string
+          role: 'ADMIN' | 'ACADEMIC'
         }
         Update: {
           created_at?: string
           email?: string
           full_name?: string
           id?: string
-          role?: string
+          role?: 'ADMIN' | 'ACADEMIC'
         }
         Relationships: []
       }

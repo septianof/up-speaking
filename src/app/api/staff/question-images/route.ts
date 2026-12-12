@@ -8,7 +8,7 @@ const MAX_FILE_SIZE = 2 * 1024 * 1024
 const ALLOWED_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp'])
 
 export async function POST(request: Request) {
-  const auth = await verifyStaffAuth(['ADMIN', 'TUTOR'])
+  const auth = await verifyStaffAuth(['ADMIN', 'ACADEMIC'])
   if (!auth.isAuthorized) return auth.errorResponse
   const formData = await request.formData()
   const file = formData.get('file')

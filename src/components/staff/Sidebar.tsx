@@ -43,8 +43,8 @@ export const Sidebar: React.FC<SidebarProps> = ({ user }) => {
       icon: Users,
     },
     {
-      title: "Kelola Tutor",
-      href: "/staff/admin/tutors",
+      title: "Kelola Akademik",
+      href: "/staff/admin/academics",
       icon: GraduationCap,
     },
     {
@@ -59,30 +59,30 @@ export const Sidebar: React.FC<SidebarProps> = ({ user }) => {
     },
   ];
 
-  const tutorNav = [
+  const academicNav = [
     {
       title: "Dashboard",
-      href: "/staff/tutor/dashboard",
+      href: "/staff/academic/dashboard",
       icon: LayoutDashboard,
     },
     {
       title: "Penilaian Siswa",
-      href: "/staff/tutor/evaluations",
+      href: "/staff/academic/evaluations",
       icon: Award,
     },
     {
       title: "Bank Soal",
-      href: "/staff/tutor/questions",
+      href: "/staff/academic/questions",
       icon: BookOpen,
     },
     {
       title: "Laporan & Rekap",
-      href: "/staff/tutor/reports",
+      href: "/staff/academic/reports",
       icon: FileSpreadsheet,
     },
   ];
 
-  const navItems = isAdmin ? adminNav : tutorNav;
+  const navItems = isAdmin ? adminNav : academicNav;
 
   const handleLogout = async () => {
     try {
@@ -119,7 +119,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ user }) => {
         </div>
         <div className="flex items-center gap-2">
           <span className="text-[11px] sm:text-xs font-bold px-2 py-0.5 rounded-full bg-primary-50 text-primary-700 border border-primary-200 truncate max-w-[150px]">
-            {isAdmin ? "Admin" : `Tutor • ${user.targetLevel || ""}`}
+            {isAdmin ? "Admin" : "Akademik"}
           </span>
         </div>
       </header>
@@ -165,7 +165,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ user }) => {
             </div>
             <div className="flex-1 min-w-0">
               <p className="text-xs font-bold text-text-primary truncate">{user.fullName}</p>
-              <p className="text-[11px] text-text-muted mt-0.5">{isAdmin ? 'Administrator' : `Tutor • ${user.targetLevel || ''}`}</p>
+              <p className="text-[11px] text-text-muted mt-0.5">{isAdmin ? 'Administrator' : 'Akademik'}</p>
             </div>
           </div>
 

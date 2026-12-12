@@ -47,7 +47,7 @@ export default function ResultPage() {
           elapsedSeconds: data.elapsedSeconds ?? active.elapsedSeconds,
           completedAt: data.submittedAt ?? active.completedAt,
           finalLevel: data.evaluation?.assignedLevel ?? active.finalLevel,
-          notes: data.evaluation?.tutorNotes ?? active.notes,
+          notes: data.evaluation?.academicNotes ?? active.notes,
         };
         saveSession(refreshedSession);
         setSession(refreshedSession);

@@ -6,7 +6,7 @@ import { Sidebar } from "@/components/staff/Sidebar";
 import { saveStaffSession } from "@/lib/staff-session";
 import { StaffUser } from "@/types/staff";
 
-export default function TutorLayout({
+export default function AcademicLayout({
   children,
 }: {
   children: React.ReactNode;
@@ -30,6 +30,11 @@ export default function TutorLayout({
           return;
         }
 
+        if (data.user.role !== "ACADEMIC") {
+          router.replace("/staff/admin/dashboard");
+          return;
+        }
+
         saveStaffSession(data.user);
         setUser(data.user);
         setIsLoading(false);
@@ -49,7 +54,7 @@ export default function TutorLayout({
       <div className="min-h-screen flex items-center justify-center bg-surface-bg">
         <div className="flex flex-col items-center gap-2">
           <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary-500 border-t-transparent" />
-          <p className="text-xs text-text-muted">Memuat panel tutor...</p>
+          <p className="text-xs text-text-muted">Memuat panel Akademik...</p>
         </div>
       </div>
     );

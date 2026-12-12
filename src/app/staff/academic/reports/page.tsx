@@ -7,25 +7,22 @@ import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
 import { Input } from "@/components/ui/Input";
 import { Pagination } from "@/components/ui/Pagination";
-import { getActiveStaff } from "@/lib/staff-session";
 import { exportReportsToExcel, ReportItem } from "@/lib/export/excel-generator";
 import { exportReportsToPdf } from "@/lib/export/pdf-generator";
-import { TargetLevel } from "@/types/student";
+import { PlacementLevelName, TargetLevel } from "@/types/student";
 import { fetcher } from "@/lib/fetcher";
 
 export default function TutorReportsPage() {
-  const staff = getActiveStaff();
-  const tutorLevel: TargetLevel = staff?.targetLevel || "SD";
-
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedFinalLevel, setSelectedFinalLevel] = useState<string>("ALL");
+  const [selectedTargetLevel, setSelectedTargetLevel] = useState<"ALL" | TargetLevel>("ALL");
 
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(10);
 
   // SWR: Otomatis cache-first dengan revalidasi fokus
   const { data, isLoading, isValidating, mutate } = useSWR<{ reports: ReportItem[] }>(
-    `/api/tutor/reports?level=${tutorLevel}`,
+    "/api/academic/reports?level=ALL",
     fetcher,
     { revalidateOnFocus: true }
   );
@@ -35,7 +32,7 @@ export default function TutorReportsPage() {
   // Reset pagination ke halaman 1 saat filter atau pencarian berubah
   useEffect(() => {
     setCurrentPage(1);
-  }, [searchQuery, selectedFinalLevel]);
+  }, [searchQuery, selectedFinalLevel, selectedTargetLevel]);
 
   const filteredReports = useMemo(() => {
     return reports.filter((r) => {
@@ -48,9 +45,11 @@ export default function TutorReportsPage() {
         (selectedFinalLevel === "NONE" && !r.assignedLevel) ||
         r.assignedLevel === selectedFinalLevel;
 
-      return matchSearch && matchFinalLevel;
+      const matchTargetLevel = selectedTargetLevel === "ALL" || r.targetLevel === selectedTargetLevel;
+
+      return matchSearch && matchFinalLevel && matchTargetLevel;
     });
-  }, [reports, searchQuery, selectedFinalLevel]);
+  }, [reports, searchQuery, selectedFinalLevel, selectedTargetLevel]);
 
   // Hitung total halaman dan data laporan terpaginasi
   const totalPages = Math.max(1, Math.ceil(filteredReports.length / itemsPerPage));
@@ -76,17 +75,17 @@ export default function TutorReportsPage() {
   }, [filteredReports]);
 
   const handleExportExcel = () => {
-    const levelLabel = tutorLevel;
+    const levelLabel = selectedTargetLevel === "ALL" ? "Semua_Jenjang" : selectedTargetLevel;
     exportReportsToExcel(filteredReports, {
-      title: `Laporan Hasil Placement Test Siswa - Jenjang ${tutorLevel}`,
+      title: `Laporan Hasil Placement Test Siswa - ${selectedTargetLevel === "ALL" ? "Semua Jenjang" : selectedTargetLevel}`,
       filename: `Rekap_Placement_Test_${levelLabel}_${new Date().toISOString().slice(0, 10)}`,
     });
   };
 
   const handleExportPdf = () => {
-    const levelLabel = tutorLevel;
+    const levelLabel = selectedTargetLevel === "ALL" ? "Semua_Jenjang" : selectedTargetLevel;
     exportReportsToPdf(filteredReports, {
-      title: `Laporan Hasil Placement Test Siswa - Jenjang ${tutorLevel}`,
+      title: `Laporan Hasil Placement Test Siswa - ${selectedTargetLevel === "ALL" ? "Semua Jenjang" : selectedTargetLevel}`,
       filename: `Rekap_Placement_Test_${levelLabel}_${new Date().toISOString().slice(0, 10)}`,
     });
   };
@@ -100,7 +99,7 @@ export default function TutorReportsPage() {
             Laporan &amp; Rekapitulasi
           </h1>
           <p className="text-xs sm:text-sm text-text-muted mt-1">
-            Rekapitulasi penetapan level kelas siswa khusus untuk jenjang Anda.
+            Rekapitulasi hasil placement test seluruh jenjang.
           </p>
         </div>
 
@@ -163,7 +162,7 @@ export default function TutorReportsPage() {
 
       {/* Filter and Search */}
       <div className="space-y-3">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
           <div className="md:col-span-2 relative">
             <Input
               type="text"
@@ -177,12 +176,26 @@ export default function TutorReportsPage() {
 
           <div>
             <select
+              value={selectedTargetLevel}
+              onChange={(e) => setSelectedTargetLevel(e.target.value as "ALL" | TargetLevel)}
+              className="w-full rounded-xl border border-surface-border bg-surface-white px-3 py-2 text-xs sm:text-sm font-medium text-text-primary focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500"
+            >
+              <option value="ALL">Semua Jenjang</option>
+              <option value="SD">SD</option>
+              <option value="SMP">SMP</option>
+              <option value="SMA">SMA</option>
+              <option value="UMUM">Umum</option>
+            </select>
+          </div>
+
+          <div>
+            <select
               value={selectedFinalLevel}
               onChange={(e) => setSelectedFinalLevel(e.target.value)}
               className="w-full rounded-xl border border-surface-border bg-surface-white px-3 py-2 text-xs sm:text-sm font-medium text-text-primary focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500"
             >
               <option value="ALL">Semua Level Final</option>
-              {(tutorLevel === 'SD' ? ['New Star','novice','elementary','talented','super','intersection'] : tutorLevel === 'SMP' ? ['Beginners','interchange','competent'] : tutorLevel === 'SMA' ? ['Rookie','Movers','Flyers','Grammar','Speaking','Academic Speaking (Advance)'] : ['Basic Speaking','Academic Speaking (ESP)']).map((name) => <option key={name} value={name}>{name}</option>)}
+              {(['New Star','novice','elementary','talented','super','intersection','Beginners','interchange','competent','Rookie','Movers','Flyers','Grammar','Speaking','Academic Speaking (Advance)','Basic Speaking','Academic Speaking (ESP)'] as PlacementLevelName[]).map((name) => <option key={name} value={name}>{name}</option>)}
               <option value="NONE">Menunggu Penilaian</option>
             </select>
           </div>
@@ -198,6 +211,7 @@ export default function TutorReportsPage() {
                 <th className="py-3.5 px-4 w-12 text-center whitespace-nowrap">No</th>
                 <th className="py-3.5 px-4 whitespace-nowrap">Nama Siswa</th>
                 <th className="py-3.5 px-4 whitespace-nowrap">Nomor HP</th>
+                <th className="py-3.5 px-4 text-center whitespace-nowrap">Jenjang</th>
                 <th className="py-3.5 px-4 text-center whitespace-nowrap">Skor</th>
                 <th className="py-3.5 px-4 text-center whitespace-nowrap">Level</th>
                 <th className="py-3.5 px-4 text-center whitespace-nowrap">Status</th>
@@ -206,26 +220,27 @@ export default function TutorReportsPage() {
             <tbody className="divide-y divide-surface-border text-xs sm:text-sm">
               {isLoading ? (
                 <tr>
-                  <td colSpan={6} className="py-12 text-center text-text-muted">
+                  <td colSpan={7} className="py-12 text-center text-text-muted">
                     <p className="font-medium">Memuat data rekap jenjang...</p>
                   </td>
                 </tr>
               ) : reports.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="py-12 text-center text-text-muted">
-                    <p className="font-semibold text-text-primary text-sm mb-1">Belum ada data pengerjaan siswa pada jenjang ini.</p>
+                  <td colSpan={7} className="py-12 text-center text-text-muted">
+                    <p className="font-semibold text-text-primary text-sm mb-1">Belum ada data pengerjaan siswa.</p>
                     <p className="text-xs text-text-muted">Rekapitulasi nilai dan status placement test akan terisi setelah siswa mengikuti tes.</p>
                   </td>
                 </tr>
               ) : filteredReports.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="py-12 text-center text-text-muted">
+                  <td colSpan={7} className="py-12 text-center text-text-muted">
                     <p className="font-medium text-sm">Tidak ada data siswa yang cocok dengan filter pencarian.</p>
                     <button
                       type="button"
                       onClick={() => {
                         setSearchQuery("");
                         setSelectedFinalLevel("ALL");
+                        setSelectedTargetLevel("ALL");
                       }}
                       className="mt-2 text-xs text-primary-600 hover:underline font-semibold"
                     >
@@ -247,6 +262,9 @@ export default function TutorReportsPage() {
                       </td>
                       <td className="py-3.5 px-4 font-mono text-xs text-text-secondary whitespace-nowrap">
                         {r.phoneNumber}
+                      </td>
+                      <td className="py-3.5 px-4 text-center text-text-secondary whitespace-nowrap">
+                        {r.targetLevel}
                       </td>
                       <td className="py-3.5 px-4 text-center whitespace-nowrap">
                         <span className="font-bold text-primary-600">

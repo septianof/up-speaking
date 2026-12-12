@@ -1,13 +1,12 @@
-import { TargetLevel } from "@/types/student";
-
 /**
- * Tipe data akun tutor untuk UI manajemen staf.
+ * Tipe data akun Akademik untuk UI manajemen staf.
  */
 export interface TutorAccount {
   id: string;
   fullName: string;
   email: string;
-  targetLevel: TargetLevel;
+  role: "ACADEMIC";
+  evaluationCount?: number;
   isActive: boolean;
   isDeleted?: boolean;
   deletedAt?: string;

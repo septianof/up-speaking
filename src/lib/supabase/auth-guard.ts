@@ -19,11 +19,11 @@ export interface AuthFailure {
 export type AuthResult = AuthSuccess | AuthFailure
 
 /**
- * Memvalidasi sesi dan otorisasi peran staf (Admin / Tutor) pada Route Handlers API.
+ * Memvalidasi sesi dan otorisasi peran staf (Admin / Akademik) pada Route Handlers API.
  * Mengembalikan objek AuthSuccess jika valid, atau AuthFailure dengan respon JSON (401/403).
  */
 export async function verifyStaffAuth(
-  allowedRoles: ('ADMIN' | 'TUTOR')[] = ['ADMIN']
+  allowedRoles: ('ADMIN' | 'ACADEMIC')[] = ['ADMIN']
 ): Promise<AuthResult> {
   try {
     const supabase = createClient()
@@ -59,10 +59,17 @@ export async function verifyStaffAuth(
       }
     }
 
-    const userRoleCategory: 'ADMIN' | 'TUTOR' =
-      profile.role === 'ADMIN' ? 'ADMIN' : 'TUTOR'
+    if (profile.role !== 'ADMIN' && profile.role !== 'ACADEMIC') {
+      return {
+        isAuthorized: false,
+        errorResponse: NextResponse.json(
+          { error: 'Akses ditolak: peran staf tidak dikenal.' },
+          { status: 403 }
+        ),
+      }
+    }
 
-    if (!allowedRoles.includes(userRoleCategory)) {
+    if (!allowedRoles.includes(profile.role)) {
       return {
         isAuthorized: false,
         errorResponse: NextResponse.json(

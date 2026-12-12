@@ -74,14 +74,11 @@ export async function POST(request: Request) {
       )
     }
 
-    const targetLevel = profile.role.startsWith('TUTOR_') ? profile.role.slice(6) : undefined
-
     const userPayload = {
       id: profile.id,
       email: profile.email,
       fullName: profile.full_name,
-      role: profile.role === 'ADMIN' ? 'ADMIN' : 'TUTOR',
-      targetLevel,
+      role: profile.role,
     }
 
     return NextResponse.json({

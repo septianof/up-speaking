@@ -22,7 +22,7 @@ interface ApiEvaluationItem {
   elapsedSeconds: number;
   assignedLevel?: FinalLevel | null;
   submittedAt?: string | null;
-  tutorNotes?: string | null;
+  academicNotes?: string | null;
   createdAt: string;
 }
 
@@ -37,7 +37,7 @@ export default function TutorEvaluationsPage() {
 
   // SWR: Otomatis cache-first dengan revalidasi fokus window
   const { data, isLoading, isValidating, mutate } = useSWR<{ evaluations: ApiEvaluationItem[] }>(
-    "/api/tutor/evaluations?level=ALL",
+    "/api/academic/evaluations?level=ALL",
     fetcher,
     { revalidateOnFocus: true }
   );
@@ -55,7 +55,7 @@ export default function TutorEvaluationsPage() {
       elapsedSeconds: e.elapsedSeconds,
       finalLevel: e.assignedLevel || undefined,
       submittedAt: e.submittedAt || undefined,
-      notes: e.tutorNotes || undefined,
+      notes: e.academicNotes || undefined,
       createdAt: e.createdAt || new Date().toISOString(),
     }));
   }, [data]);

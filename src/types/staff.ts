@@ -1,10 +1,10 @@
-export type TutorRole = "TUTOR_SD" | "TUTOR_SMP" | "TUTOR_SMA" | "TUTOR_UMUM";
-export type StaffRole = "ADMIN" | TutorRole;
+export type StaffRole = "ADMIN" | "ACADEMIC";
 
 export interface StaffUser {
   id: string;
   email: string;
   fullName: string;
   role: StaffRole;
+  /** Removed from the new Akademik role; retained for old local sessions until ROLE-003. */
   targetLevel?: "SD" | "SMP" | "SMA" | "UMUM";
 }

@@ -55,7 +55,7 @@ export const EvaluationModal: React.FC<EvaluationModalProps> = ({
   useEffect(() => {
     if (student) {
       setSelectedFinalLevel("");
-      fetch(`/api/tutor/placement-levels?targetLevel=${student.targetLevel}`)
+      fetch(`/api/academic/placement-levels?targetLevel=${student.targetLevel}`)
         .then((res) => res.json())
         .then((data) => {
           const availableLevels = data.levels || [];
@@ -74,7 +74,7 @@ export const EvaluationModal: React.FC<EvaluationModalProps> = ({
       setLiveAnswers(null);
 
       if (student.sessionId) {
-        fetch(`/api/tutor/evaluations/${student.sessionId}`)
+        fetch(`/api/academic/evaluations/${student.sessionId}`)
           .then((res) => res.json())
           .then((data) => {
             if (data.answers && data.answers.length > 0) {
@@ -141,7 +141,7 @@ export const EvaluationModal: React.FC<EvaluationModalProps> = ({
 
     try {
       if (student.sessionId) {
-        const res = await fetch(`/api/tutor/evaluations/${student.sessionId}`, {
+        const res = await fetch(`/api/academic/evaluations/${student.sessionId}`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ levelId: selectedFinalLevel }),
@@ -149,7 +149,7 @@ export const EvaluationModal: React.FC<EvaluationModalProps> = ({
 
         const data = await res.json();
         if (!res.ok) {
-          alert(data.error || "Gagal menyimpan evaluasi tutor.");
+          alert(data.error || "Gagal menyimpan evaluasi Akademik.");
           setIsSubmitting(false);
           return;
         }

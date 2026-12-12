@@ -4,25 +4,16 @@ import { verifyStaffAuth } from '@/lib/supabase/auth-guard'
 
 export const dynamic = 'force-dynamic'
 
-export async function GET(request: Request) {
+export async function GET() {
   try {
-    const auth = await verifyStaffAuth(['ADMIN', 'TUTOR'])
+    const auth = await verifyStaffAuth(['ACADEMIC'])
     if (!auth.isAuthorized) {
       return auth.errorResponse
     }
 
-    const { searchParams } = new URL(request.url)
-    const level = searchParams.get('level') || 'SD'
-
-    // SEC-002: Jika bukan Admin, paksa filter jenjang sesuai peran tutor pengampu
-    let enforcedLevel = level
-    if (auth.profile.role !== 'ADMIN') {
-      enforcedLevel = auth.profile.role.slice(6)
-    }
-
     const supabase = createAdminClient()
 
-    // 1. Ambil data siswa dan sesi ujian khusus jenjang yang diampu tutor
+    // Ambil data siswa dan sesi ujian dari seluruh jenjang.
     const { data: students, error: studentsError } = await supabase
       .from('students')
       .select(`
@@ -44,7 +35,6 @@ export async function GET(request: Request) {
           )
         )
       `)
-      .eq('target_level', enforcedLevel)
       .order('created_at', { ascending: false })
 
     if (studentsError) {

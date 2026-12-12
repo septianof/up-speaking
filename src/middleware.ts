@@ -53,7 +53,7 @@ export async function middleware(request: NextRequest) {
     if (profile?.role === 'ADMIN') {
       redirectUrl.pathname = '/staff/admin/dashboard'
     } else {
-      redirectUrl.pathname = '/staff/tutor/dashboard'
+      redirectUrl.pathname = '/staff/academic/dashboard'
     }
     return NextResponse.redirect(redirectUrl)
   }
@@ -76,7 +76,7 @@ export async function middleware(request: NextRequest) {
 
       if (targetParam && targetParam.startsWith('/staff/')) {
         if (targetParam.startsWith('/staff/admin') && profile?.role !== 'ADMIN') {
-          redirectUrl.pathname = '/staff/tutor/dashboard'
+          redirectUrl.pathname = '/staff/academic/dashboard'
         } else {
           redirectUrl.pathname = targetParam
         }
@@ -85,7 +85,7 @@ export async function middleware(request: NextRequest) {
         if (profile?.role === 'ADMIN') {
           redirectUrl.pathname = '/staff/admin/dashboard'
         } else {
-          redirectUrl.pathname = '/staff/tutor/dashboard'
+          redirectUrl.pathname = '/staff/academic/dashboard'
         }
       }
       return NextResponse.redirect(redirectUrl)
@@ -115,12 +115,12 @@ export async function middleware(request: NextRequest) {
     if (profile?.role === 'ADMIN') {
       redirectUrl.pathname = '/staff/admin/dashboard'
     } else {
-      redirectUrl.pathname = '/staff/tutor/dashboard'
+      redirectUrl.pathname = '/staff/academic/dashboard'
     }
     return NextResponse.redirect(redirectUrl)
   }
 
-  // 4. Normalisasi shortcut alias /admin dan /tutor ke rute internal /staff/admin dan /staff/tutor
+  // 4. Normalisasi shortcut alias /admin dan /academic ke rute internal staf.
   let canonicalPath = pathname
   let isAlias = false
 
@@ -130,10 +130,10 @@ export async function middleware(request: NextRequest) {
   } else if (pathname.startsWith('/admin/')) {
     canonicalPath = `/staff${pathname}`
     isAlias = true
-  } else if (pathname === '/tutor') {
-    canonicalPath = '/staff/tutor/dashboard'
+  } else if (pathname === '/academic') {
+    canonicalPath = '/staff/academic/dashboard'
     isAlias = true
-  } else if (pathname.startsWith('/tutor/')) {
+  } else if (pathname.startsWith('/academic/')) {
     canonicalPath = `/staff${pathname}`
     isAlias = true
   }
@@ -141,7 +141,7 @@ export async function middleware(request: NextRequest) {
   // 5. Proteksi rute staf (baik rute asli /staff/... maupun via shortcut alias)
   const isStaffRoute =
     canonicalPath.startsWith('/staff/admin') ||
-    canonicalPath.startsWith('/staff/tutor')
+    canonicalPath.startsWith('/staff/academic')
 
   if (isStaffRoute) {
     const {
@@ -164,14 +164,28 @@ export async function middleware(request: NextRequest) {
       .eq('id', user.id)
       .single()
 
-    // Jika mencoba akses rute Admin tapi role bukan ADMIN -> alihkan ke Dashboard Tutor
+    if (!profile || !['ADMIN', 'ACADEMIC'].includes(profile.role)) {
+      const redirectUrl = request.nextUrl.clone()
+      redirectUrl.pathname = '/staff/login'
+      redirectUrl.search = ''
+      return NextResponse.redirect(redirectUrl)
+    }
+
+    // Arahkan setiap role staf ke portal yang sesuai.
     if (canonicalPath.startsWith('/staff/admin')) {
-      if (!profile || profile.role !== 'ADMIN') {
+      if (profile.role !== 'ADMIN') {
         const redirectUrl = request.nextUrl.clone()
-        redirectUrl.pathname = '/staff/tutor/dashboard'
+        redirectUrl.pathname = '/staff/academic/dashboard'
         redirectUrl.search = ''
         return NextResponse.redirect(redirectUrl)
       }
+    }
+
+    if (canonicalPath.startsWith('/staff/academic') && profile.role !== 'ACADEMIC') {
+      const redirectUrl = request.nextUrl.clone()
+      redirectUrl.pathname = '/staff/admin/dashboard'
+      redirectUrl.search = ''
+      return NextResponse.redirect(redirectUrl)
     }
 
     // Jika pengguna mengakses melalui shortcut alias (misal /admin/students), redirect ke URL resminya
@@ -189,8 +203,8 @@ export const config = {
   matcher: [
     '/admin',
     '/admin/:path*',
-    '/tutor',
-    '/tutor/:path*',
+    '/academic',
+    '/academic/:path*',
     '/staff',
     '/staff/:path*',
     '/login',

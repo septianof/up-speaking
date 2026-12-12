@@ -7,20 +7,13 @@ export const dynamic = 'force-dynamic'
 
 export async function GET(request: Request) {
   try {
-    const auth = await verifyStaffAuth(['ADMIN', 'TUTOR'])
+    const auth = await verifyStaffAuth(['ACADEMIC'])
     if (!auth.isAuthorized) {
       return auth.errorResponse
     }
 
     const { searchParams } = new URL(request.url)
-    const level = searchParams.get('level') || 'SD'
     const status = searchParams.get('status') || 'ALL'
-
-    // SEC-002: Jika bukan Admin, paksa filter jenjang sesuai peran tutor pengampu
-    let enforcedLevel = level
-    if (auth.profile.role !== 'ADMIN') {
-      enforcedLevel = auth.profile.role.slice(6)
-    }
 
     const supabase = createAdminClient()
 
@@ -41,7 +34,7 @@ export async function GET(request: Request) {
           submitted_at,
           placement_evaluations (
             placement_levels ( level_name ),
-            tutor_notes,
+            academic_notes,
             finalized_at,
             profiles (
               full_name
@@ -49,7 +42,6 @@ export async function GET(request: Request) {
           )
         )
       `)
-      .eq('target_level', enforcedLevel)
       .order('created_at', { ascending: false })
 
     const { data: students, error } = await query
@@ -62,15 +54,15 @@ export async function GET(request: Request) {
       )
     }
 
-    interface TutorProfile {
+    interface AcademicProfile {
       full_name: string
     }
 
     interface ReportEval {
       placement_levels: { level_name: string } | { level_name: string }[]
-      tutor_notes: string | null
+      academic_notes: string | null
       finalized_at: string
-      profiles?: TutorProfile
+      profiles?: AcademicProfile
     }
 
     interface ReportSession {
@@ -95,8 +87,8 @@ export async function GET(request: Request) {
       elapsedSeconds: number
       submittedAt: string | null
       assignedLevel: string | null
-      tutorNotes: string | null
-      tutorName: string | null
+      academicNotes: string | null
+      academicName: string | null
       finalizedAt: string | null
     }
 
@@ -123,7 +115,7 @@ export async function GET(request: Request) {
       const evalData = normalizeSingleRelation(
         session?.placement_evaluations as unknown as ReportEval | ReportEval[]
       )
-      const tutorProfile = normalizeSingleRelation(
+      const academicProfile = normalizeSingleRelation(
         evalData?.profiles as unknown as
           | { full_name: string }
           | { full_name: string }[]
@@ -141,8 +133,8 @@ export async function GET(request: Request) {
         elapsedSeconds: session?.elapsed_seconds ?? 0,
         submittedAt: session?.submitted_at || null,
         assignedLevel: normalizeSingleRelation(evalData?.placement_levels)?.level_name || null,
-        tutorNotes: evalData?.tutor_notes || null,
-        tutorName: tutorProfile?.full_name || null,
+        academicNotes: evalData?.academic_notes || null,
+        academicName: academicProfile?.full_name || null,
         finalizedAt: evalData?.finalized_at || null,
       })
     })

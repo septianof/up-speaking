@@ -118,7 +118,7 @@ export async function GET() {
           studentName: st.full_name,
           targetLevel: st.target_level,
           type: 'FINALIZED',
-          message: `Tutor menetapkan level ${normalizeSingleRelation(evalData?.placement_levels)?.level_name || 'Siswa'} untuk ${st.full_name}`,
+          message: `Akademik menetapkan level ${normalizeSingleRelation(evalData?.placement_levels)?.level_name || 'Siswa'} untuk ${st.full_name}`,
           timestamp: evalData?.finalized_at || latestSession.created_at,
         })
       }

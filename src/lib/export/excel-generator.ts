@@ -12,8 +12,8 @@ export interface ReportItem {
   elapsedSeconds?: number;
   submittedAt?: string | null;
   assignedLevel?: string | null;
-  tutorName?: string | null;
-  tutorNotes?: string | null;
+  academicName?: string | null;
+  academicNotes?: string | null;
   finalizedAt?: string | null;
 }
 
@@ -90,7 +90,7 @@ export async function exportReportsToExcel(
     "Durasi Pengerjaan",
     "Level Final Resmi",
     "Status Sesi",
-    "Tutor Penilai",
+    "Akademik Penilai",
   ];
 
   const headerRow = worksheet.addRow(headers);
@@ -160,7 +160,7 @@ export async function exportReportsToExcel(
       durasiFormatted,
       levelFormatted,
       statusFormatted,
-      sanitizeForExcel(item.tutorName || "-"),
+      sanitizeForExcel(item.academicName || "-"),
     ]);
 
     row.height = 22;
@@ -213,7 +213,7 @@ export async function exportReportsToExcel(
     { width: 18 }, // Durasi
     { width: 20 }, // Level Final
     { width: 20 }, // Status Sesi
-    { width: 22 }, // Tutor Penilai
+    { width: 22 }, // Akademik Penilai
   ];
 
   // 5. Trigger download

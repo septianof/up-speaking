@@ -119,7 +119,7 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   try {
-    const auth = await verifyStaffAuth(['ADMIN', 'TUTOR'])
+    const auth = await verifyStaffAuth(['ADMIN', 'ACADEMIC'])
     if (!auth.isAuthorized) {
       return auth.errorResponse
     }
@@ -135,7 +135,6 @@ export async function POST(request: Request) {
     }
 
     const { questionText, targetLevel, isActive, options, imageUrl } = parsed.data
-    if (auth.profile.role !== 'ADMIN' && auth.profile.role.slice(6) !== targetLevel) return NextResponse.json({ error: 'Jenjang soal tidak sesuai dengan akun tutor' }, { status: 403 })
     const supabase = createAdminClient()
 
     // 1. Simpan butir soal ke tabel questions

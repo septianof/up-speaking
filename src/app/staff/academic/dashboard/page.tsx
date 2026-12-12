@@ -13,7 +13,6 @@ import {
 } from "lucide-react";
 import { getActiveStaff } from "@/lib/staff-session";
 import { EvaluationModal } from "@/components/staff/EvaluationModal";
-import { TargetLevel } from "@/types/student";
 import { StudentRecord } from "@/lib/mock-data";
 import { fetcher } from "@/lib/fetcher";
 
@@ -29,12 +28,11 @@ interface TutorDashboardResponse {
 
 export default function TutorDashboardPage() {
   const staff = getActiveStaff();
-  const tutorLevel: TargetLevel = staff?.targetLevel || "SD";
 
   const [selectedStudent, setSelectedStudent] = useState<StudentRecord | null>(null);
 
   const { data, isLoading, isValidating, mutate } = useSWR<TutorDashboardResponse>(
-    `/api/tutor/dashboard?level=${tutorLevel}`,
+    "/api/academic/dashboard",
     fetcher,
     { revalidateOnFocus: true }
   );
@@ -58,10 +56,10 @@ export default function TutorDashboardPage() {
       <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 pb-4 border-b border-surface-border">
         <div>
           <h1 className="text-xl sm:text-2xl font-black text-text-primary">
-            Dashboard Tutor
+            Dashboard Akademik
           </h1>
           <p className="text-xs sm:text-sm text-text-muted mt-1">
-            Selamat datang, <strong>{staff?.fullName || "Tutor"}</strong>. Berikut ringkasan lembar pengerjaan siswa jenjang Anda.
+            Selamat datang, <strong>{staff?.fullName || "Akademik"}</strong>. Berikut ringkasan pengerjaan siswa seluruh jenjang.
           </p>
         </div>
 
@@ -79,7 +77,7 @@ export default function TutorDashboardPage() {
         </div>
       </div>
 
-      {/* 3 Kartu Metrik Jenjang */}
+      {/* Ringkasan seluruh jenjang */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         {/* Siswa Perlu Dinilai */}
         <div className="p-5 rounded-2xl bg-surface-white border border-surface-border shadow-card">
@@ -95,11 +93,11 @@ export default function TutorDashboardPage() {
           <p className="text-[11px] text-text-muted mt-1.5">Level resmi telah diterbitkan</p>
         </div>
 
-        {/* Total Peserta Jenjang */}
+        {/* Total peserta */}
         <div className="p-5 rounded-2xl bg-surface-white border border-surface-border shadow-card">
           <p className="text-xs text-text-muted mb-1">Total Peserta</p>
           <p className="text-2xl sm:text-3xl font-black text-text-primary">{metrics.total}</p>
-          <p className="text-[11px] text-text-muted mt-1.5">Peserta terdaftar di jenjang Anda</p>
+          <p className="text-[11px] text-text-muted mt-1.5">Peserta terdaftar seluruh jenjang</p>
         </div>
       </div>
 
@@ -107,7 +105,7 @@ export default function TutorDashboardPage() {
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
         {/* Penilaian Siswa */}
         <Link
-          href="/staff/tutor/evaluations"
+          href="/staff/academic/evaluations"
           className="flex items-center gap-3.5 p-4 rounded-2xl bg-surface-white border border-surface-border hover:border-primary-200 hover:shadow-card transition-all text-left group"
         >
           <div className="h-10 w-10 rounded-xl bg-primary-50 text-primary-600 flex items-center justify-center shrink-0 group-hover:bg-primary-500 group-hover:text-white transition-colors">
@@ -123,7 +121,7 @@ export default function TutorDashboardPage() {
 
         {/* Kelola Bank Soal */}
         <Link
-          href="/staff/tutor/questions"
+          href="/staff/academic/questions"
           className="flex items-center gap-3.5 p-4 rounded-2xl bg-surface-white border border-surface-border hover:border-slate-300 hover:shadow-card transition-all text-left group"
         >
           <div className="h-10 w-10 rounded-xl bg-surface-subtle text-text-muted flex items-center justify-center shrink-0 group-hover:bg-slate-200 transition-colors">
@@ -139,7 +137,7 @@ export default function TutorDashboardPage() {
 
         {/* Rekap & Laporan */}
         <Link
-          href="/staff/tutor/reports"
+          href="/staff/academic/reports"
           className="flex items-center gap-3.5 p-4 rounded-2xl bg-surface-white border border-surface-border hover:border-slate-300 hover:shadow-card transition-all text-left group"
         >
           <div className="h-10 w-10 rounded-xl bg-surface-subtle text-text-muted flex items-center justify-center shrink-0 group-hover:bg-slate-200 transition-colors">
@@ -162,7 +160,7 @@ export default function TutorDashboardPage() {
             <p className="text-xs text-text-muted mt-0.5">Siswa yang telah mengumpulkan tes objektif dan menunggu keputusan level.</p>
           </div>
           <Link
-            href="/staff/tutor/evaluations"
+            href="/staff/academic/evaluations"
             className="inline-flex items-center gap-1.5 text-xs font-bold text-primary-600 hover:text-primary-700 hover:underline"
           >
             Lihat Semua Antrean
@@ -176,6 +174,7 @@ export default function TutorDashboardPage() {
               <tr className="bg-surface-subtle/80 border-b border-surface-border text-xs font-bold text-text-muted uppercase tracking-wider">
                 <th className="py-3 px-4 whitespace-nowrap">Nama Siswa</th>
                 <th className="py-3 px-4 whitespace-nowrap">Nomor HP</th>
+                <th className="py-3 px-4 text-center whitespace-nowrap">Jenjang</th>
                 <th className="py-3 px-4 text-center whitespace-nowrap">Skor</th>
                 <th className="py-3 px-4 text-center w-32 whitespace-nowrap">Aksi</th>
               </tr>
@@ -183,18 +182,18 @@ export default function TutorDashboardPage() {
             <tbody className="divide-y divide-surface-border text-xs sm:text-sm">
               {isLoading ? (
                 <tr>
-                  <td colSpan={4} className="py-8 text-center text-text-muted">
+                  <td colSpan={5} className="py-8 text-center text-text-muted">
                     <p className="font-medium text-xs">Memuat antrean evaluasi...</p>
                   </td>
                 </tr>
               ) : pendingStudents.length === 0 ? (
                 <tr>
-                  <td colSpan={4} className="py-8 text-center text-text-muted">
+                  <td colSpan={5} className="py-8 text-center text-text-muted">
                     <CheckCircle2 className="h-6 w-6 mx-auto mb-1 text-emerald-500 opacity-60" />
                     <p className="font-medium text-xs">
                       {metrics.total === 0
-                        ? "Belum ada data pengerjaan siswa pada jenjang ini."
-                        : "Semua lembar tes yang terkumpul pada jenjang Anda telah selesai dievaluasi!"}
+                        ? "Belum ada data pengerjaan siswa."
+                        : "Semua lembar tes yang terkumpul telah selesai dievaluasi!"}
                     </p>
                   </td>
                 </tr>
@@ -211,6 +210,9 @@ export default function TutorDashboardPage() {
                       </td>
                       <td className="py-3 px-4 font-mono text-xs text-text-secondary whitespace-nowrap">
                         {std.phone}
+                      </td>
+                      <td className="py-3 px-4 text-center text-text-secondary whitespace-nowrap">
+                        {std.targetLevel}
                       </td>
                       <td className="py-3 px-4 text-center font-bold text-primary-600 whitespace-nowrap">
                         {std.score || 0}/{std.totalQuestions || 10} ({scorePercent}%)

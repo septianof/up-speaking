@@ -24,11 +24,10 @@ const createTutorSchema = z.object({
   password: z
     .string()
     .min(6, 'Password sementara minimal 6 karakter'),
-  role: z.enum(['TUTOR_SD', 'TUTOR_SMP', 'TUTOR_SMA', 'TUTOR_UMUM']),
 })
 
 const updateTutorSchema = z.object({
-  id: uuidSchema('ID tutor tidak valid'),
+  id: uuidSchema('ID Akademik tidak valid'),
   fullName: z
     .string()
     .min(2, 'Nama lengkap minimal 2 karakter')
@@ -45,7 +44,6 @@ const updateTutorSchema = z.object({
     .min(6, 'Password minimal 6 karakter')
     .optional()
     .or(z.literal('')),
-  role: z.enum(['TUTOR_SD', 'TUTOR_SMP', 'TUTOR_SMA', 'TUTOR_UMUM']),
 })
 
 export async function GET() {
@@ -57,7 +55,7 @@ export async function GET() {
 
     const supabase = createAdminClient()
 
-    // Ambil seluruh profil staf dengan peran Tutor
+    // Ambil seluruh profil staf Akademik
     const { data: tutors, error: tutorsError } = await supabase
       .from('profiles')
       .select(`
@@ -70,13 +68,13 @@ export async function GET() {
           id
         )
       `)
-      .in('role', ['TUTOR_SD', 'TUTOR_SMP', 'TUTOR_SMA', 'TUTOR_UMUM'])
+      .eq('role', 'ACADEMIC')
       .order('created_at', { ascending: false })
 
     if (tutorsError) {
-      console.error('Error querying tutors:', tutorsError)
+      console.error('Error querying Akademik accounts:', tutorsError)
       return NextResponse.json(
-        { error: 'Gagal mengambil daftar tutor' },
+        { error: 'Gagal mengambil daftar akun Akademik' },
         { status: 500 }
       )
     }
@@ -88,8 +86,6 @@ export async function GET() {
         fullName: t.full_name,
         email: t.email,
         role: t.role,
-        targetLevel:
-          t.role.slice(6),
         evaluationCount,
         createdAt: t.created_at,
       }
@@ -119,12 +115,12 @@ export async function POST(request: Request) {
 
     if (!parsed.success) {
       return NextResponse.json(
-        { error: parsed.error.issues[0]?.message || 'Input akun tutor tidak valid' },
+        { error: parsed.error.issues[0]?.message || 'Input akun Akademik tidak valid' },
         { status: 400 }
       )
     }
 
-    const { fullName, email, password, role } = parsed.data
+    const { fullName, email, password } = parsed.data
     const supabase = createAdminClient()
 
     // 1. Cek apakah email sudah terdaftar di profiles
@@ -173,7 +169,7 @@ export async function POST(request: Request) {
         id: authUser.user.id,
         full_name: fullName.trim(),
         email: email.trim().toLowerCase(),
-        role,
+        role: 'ACADEMIC',
       })
       .select('*')
       .single()
@@ -195,7 +191,6 @@ export async function POST(request: Request) {
         fullName: newProfile.full_name,
         email: newProfile.email,
         role: newProfile.role,
-        targetLevel: newProfile.role.slice(6),
         createdAt: newProfile.created_at,
         evaluationCount: 0,
       },
@@ -221,12 +216,12 @@ export async function PUT(request: Request) {
 
     if (!parsed.success) {
       return NextResponse.json(
-        { error: parsed.error.issues[0]?.message || 'Input perbaruan tutor tidak valid' },
+        { error: parsed.error.issues[0]?.message || 'Input perbaruan akun Akademik tidak valid' },
         { status: 400 }
       )
     }
 
-    const { id, fullName, email, password, role } = parsed.data
+    const { id, fullName, email, password } = parsed.data
     const supabase = createAdminClient()
 
     // 1. Cek profil tutor saat ini
@@ -298,7 +293,7 @@ export async function PUT(request: Request) {
       .update({
         full_name: fullName.trim(),
         email: email.trim().toLowerCase(),
-        role,
+        role: 'ACADEMIC',
       })
       .eq('id', id)
       .select('*')
@@ -319,7 +314,6 @@ export async function PUT(request: Request) {
         fullName: updatedProfile.full_name,
         email: updatedProfile.email,
         role: updatedProfile.role,
-        targetLevel: updatedProfile.role.slice(6),
         createdAt: updatedProfile.created_at,
       },
     })
@@ -344,15 +338,15 @@ export async function DELETE(request: Request) {
 
     if (!id) {
       return NextResponse.json(
-        { error: 'Parameter ID tutor diperlukan' },
+        { error: 'Parameter ID Akademik diperlukan' },
         { status: 400 }
       )
     }
 
-    const parsedId = uuidSchema('Format ID tutor tidak valid').safeParse(id)
+    const parsedId = uuidSchema('Format ID Akademik tidak valid').safeParse(id)
     if (!parsedId.success) {
       return NextResponse.json(
-        { error: parsedId.error.issues[0]?.message || 'Format ID tutor tidak valid' },
+        { error: parsedId.error.issues[0]?.message || 'Format ID Akademik tidak valid' },
         { status: 400 }
       )
     }
@@ -392,7 +386,7 @@ export async function DELETE(request: Request) {
     const { data: existingEvaluations, error: evalCheckError } = await supabase
       .from('placement_evaluations')
       .select('id')
-      .eq('tutor_id', id)
+      .eq('academic_id', id)
       .limit(1)
 
     if (evalCheckError) {

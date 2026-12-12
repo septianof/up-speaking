@@ -32,7 +32,7 @@ export default function AdminLayout({
 
         // Role Guard: Pastikan peran adalah ADMIN
         if (data.user.role !== "ADMIN") {
-          router.replace("/staff/tutor/dashboard");
+          router.replace("/staff/academic/dashboard");
           return;
         }
 

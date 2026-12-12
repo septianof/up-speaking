@@ -7,12 +7,12 @@
 -- 1. Ekstensi UUID
 CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
 
--- 2. Tabel Profiles (Staf Lembaga: Admin & Tutor)
+-- 2. Tabel Profiles (Staf Lembaga: Admin & Akademik)
 CREATE TABLE IF NOT EXISTS public.profiles (
     id UUID PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
     full_name VARCHAR(150) NOT NULL,
     email VARCHAR(150) UNIQUE NOT NULL,
-    role VARCHAR(30) NOT NULL CHECK (role IN ('ADMIN', 'TUTOR_SD', 'TUTOR_SMP', 'TUTOR_SMA', 'TUTOR_UMUM')),
+    role VARCHAR(30) NOT NULL CHECK (role IN ('ADMIN', 'ACADEMIC')),
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
@@ -91,13 +91,13 @@ CREATE TABLE IF NOT EXISTS public.test_responses (
 
 CREATE INDEX IF NOT EXISTS idx_test_responses_session ON public.test_responses(session_id);
 
--- 8. Tabel Placement Evaluations (Hasil Evaluasi & Penetapan Tutor)
+-- 8. Tabel Placement Evaluations (Hasil Evaluasi & Penetapan Level Akademik)
 CREATE TABLE IF NOT EXISTS public.placement_evaluations (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     session_id UUID UNIQUE NOT NULL REFERENCES public.test_sessions(id) ON DELETE CASCADE,
-    tutor_id UUID NOT NULL REFERENCES public.profiles(id) ON DELETE RESTRICT,
+    academic_id UUID NOT NULL REFERENCES public.profiles(id) ON DELETE RESTRICT,
     level_id UUID NOT NULL REFERENCES public.placement_levels(id) ON DELETE RESTRICT,
-    tutor_notes TEXT,
+    academic_notes TEXT,
     finalized_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 

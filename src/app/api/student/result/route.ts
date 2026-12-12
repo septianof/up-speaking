@@ -84,7 +84,7 @@ export async function GET(request: Request) {
           id,
           level_id,
           placement_levels ( level_name ),
-          tutor_notes,
+          academic_notes,
           finalized_at
         )
       `)
@@ -162,7 +162,7 @@ export async function GET(request: Request) {
       id: string
       level_id: string
       placement_levels: { level_name: string } | { level_name: string }[]
-      tutor_notes: string | null
+      academic_notes: string | null
       finalized_at: string
     }
 
@@ -190,7 +190,7 @@ export async function GET(request: Request) {
           ? {
               id: evaluationData.id,
               assignedLevel: normalizeSingleRelation(evaluationData.placement_levels)?.level_name,
-              tutorNotes: evaluationData.tutor_notes,
+              academicNotes: evaluationData.academic_notes,
               finalizedAt: evaluationData.finalized_at,
             }
           : null,

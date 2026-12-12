@@ -16,14 +16,11 @@ import { Input } from "@/components/ui/Input";
 import { Modal } from "@/components/ui/Modal";
 import { Pagination } from "@/components/ui/Pagination";
 import { QuestionFormModal } from "@/components/staff/QuestionFormModal";
-import { getActiveStaff } from "@/lib/staff-session";
 import { QuestionItem, TargetLevel, ApiOption, ApiQuestion } from "@/types/student";
 import { fetcher } from "@/lib/fetcher";
 
 export default function TutorQuestionsPage() {
-  const staff = getActiveStaff();
-  const tutorLevel: TargetLevel = staff?.targetLevel || "SD";
-
+  const [selectedLevel, setSelectedLevel] = useState<"ALL" | TargetLevel>("ALL");
   const [searchQuery, setSearchQuery] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(10);
@@ -34,7 +31,7 @@ export default function TutorQuestionsPage() {
 
   // SWR: Otomatis cache-first dengan revalidasi fokus
   const { data, isLoading, isValidating, mutate } = useSWR<{ questions: ApiQuestion[] }>(
-    `/api/tutor/questions?level=${tutorLevel}`,
+    "/api/academic/questions?level=ALL",
     fetcher,
     { revalidateOnFocus: true }
   );
@@ -57,17 +54,17 @@ export default function TutorQuestionsPage() {
   // Reset pagination ke halaman 1 saat pencarian berubah
   useEffect(() => {
     setCurrentPage(1);
-  }, [searchQuery]);
+  }, [searchQuery, selectedLevel]);
 
   const filteredQuestions = useMemo(() => {
     return questions.filter((q) => {
-      const matchLevel = q.targetLevel === tutorLevel;
+      const matchLevel = selectedLevel === "ALL" || q.targetLevel === selectedLevel;
       const matchSearch = q.questionText
         .toLowerCase()
         .includes(searchQuery.toLowerCase());
       return matchLevel && matchSearch;
     });
-  }, [questions, tutorLevel, searchQuery]);
+  }, [questions, selectedLevel, searchQuery]);
 
   // Hitung total halaman dan butir soal terpaginasi
   const totalPages = Math.max(1, Math.ceil(filteredQuestions.length / itemsPerPage));
@@ -103,7 +100,7 @@ export default function TutorQuestionsPage() {
             Bank Soal
           </h1>
           <p className="text-xs sm:text-sm text-text-muted mt-1">
-            Kelola dan tambahkan butir soal dinamis khusus untuk jenjang yang Anda ampu sebagai Tutor.
+            Kelola butir soal untuk seluruh jenjang.
           </p>
         </div>
 
@@ -134,22 +131,34 @@ export default function TutorQuestionsPage() {
 
       {/* Search */}
       <div className="space-y-3">
-        <div className="relative">
-          <Input
-            type="text"
-            placeholder="Cari teks pertanyaan butir soal..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="pl-10 text-xs sm:text-sm"
-          />
-          <Search className="absolute left-3.5 top-3 h-4 w-4 text-text-muted pointer-events-none" />
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div className="relative md:col-span-2">
+            <Input
+              type="text"
+              placeholder="Cari teks pertanyaan butir soal..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="pl-10 text-xs sm:text-sm"
+            />
+            <Search className="absolute left-3.5 top-3 h-4 w-4 text-text-muted pointer-events-none" />
+          </div>
+          <select value={selectedLevel} onChange={(e) => setSelectedLevel(e.target.value as "ALL" | TargetLevel)} className="w-full rounded-xl border border-surface-border bg-surface-white px-3 py-2 text-xs sm:text-sm font-medium text-text-primary">
+            <option value="ALL">Semua Jenjang</option>
+            <option value="SD">SD</option>
+            <option value="SMP">SMP</option>
+            <option value="SMA">SMA</option>
+            <option value="UMUM">Umum</option>
+          </select>
         </div>
 
         <div className="flex items-center justify-between text-xs text-text-muted pt-1">
-          <span>Menampilkan <strong>{filteredQuestions.length}</strong> butir soal aktif pada jenjang Anda</span>
+          <span>Menampilkan <strong>{filteredQuestions.length}</strong> butir soal pada jenjang terpilih</span>
           {searchQuery && (
             <button
-              onClick={() => setSearchQuery("")}
+              onClick={() => {
+                setSearchQuery("");
+                setSelectedLevel("ALL");
+              }}
               className="text-primary-600 hover:underline font-semibold"
             >
               Reset Pencarian
@@ -162,12 +171,12 @@ export default function TutorQuestionsPage() {
       <div className="space-y-3.5">
         {isLoading ? (
           <div className="p-12 text-center rounded-2xl bg-surface-white border border-surface-border shadow-card text-text-muted">
-            <p className="font-medium">Memuat butir soal jenjang Anda...</p>
+            <p className="font-medium">Memuat bank soal...</p>
           </div>
         ) : questions.length === 0 ? (
           <div className="p-12 text-center rounded-2xl bg-surface-white border border-surface-border shadow-card text-text-muted">
-            <p className="font-semibold text-text-primary text-sm mb-1">Belum ada butir soal aktif pada jenjang Anda.</p>
-            <p className="text-xs text-text-muted mb-4">Tambahkan butir soal baru khusus jenjang Anda.</p>
+            <p className="font-semibold text-text-primary text-sm mb-1">Belum ada butir soal pada jenjang ini.</p>
+            <p className="text-xs text-text-muted mb-4">Tambahkan butir soal untuk jenjang yang dipilih.</p>
             <Button
               type="button"
               variant="primary"
@@ -299,8 +308,8 @@ export default function TutorQuestionsPage() {
           setIsFormOpen(false);
           setEditTarget(null);
         }}
-        defaultLevel={tutorLevel}
-        showTargetLevelSelector={false}
+        defaultLevel={editTarget?.targetLevel || "SD"}
+        showTargetLevelSelector
         onSuccess={() => mutate()}
       />
 
@@ -315,7 +324,7 @@ export default function TutorQuestionsPage() {
           <div className="p-3.5 rounded-xl bg-accent-50 border border-accent-200 text-xs text-accent-700 flex items-start gap-2">
             <AlertTriangle className="h-5 w-5 shrink-0 text-accent-500" />
             <p className="leading-relaxed">
-              Apakah Anda yakin ingin menghapus butir soal ini dari paket ujian jenjang Anda?
+              Apakah Anda yakin ingin menghapus butir soal ini dari paket ujian?
             </p>
           </div>
 

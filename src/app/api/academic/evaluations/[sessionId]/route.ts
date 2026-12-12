@@ -11,8 +11,8 @@ export const revalidate = 0
 
 const finalizeEvaluationSchema = z.object({
   levelId: uuidSchema('Level penempatan tidak valid'),
-  tutorId: uuidSchema('ID tutor tidak valid').optional(),
-  tutorNotes: z.string().optional().nullable(),
+  academicId: uuidSchema('ID Akademik tidak valid').optional(),
+  academicNotes: z.string().optional().nullable(),
 })
 
 export async function GET(
@@ -20,7 +20,7 @@ export async function GET(
   { params }: { params: { sessionId: string } }
 ) {
   try {
-    const auth = await verifyStaffAuth(['ADMIN', 'TUTOR'])
+    const auth = await verifyStaffAuth(['ACADEMIC'])
     if (!auth.isAuthorized) {
       return auth.errorResponse
     }
@@ -54,10 +54,10 @@ export async function GET(
         ),
         placement_evaluations (
           id,
-          tutor_id,
+          academic_id,
           level_id,
           placement_levels ( level_name ),
-          tutor_notes,
+          academic_notes,
           finalized_at,
           profiles (
             full_name
@@ -72,27 +72,6 @@ export async function GET(
         { error: 'Sesi tes tidak ditemukan' },
         { status: 404 }
       )
-    }
-
-    // Validasi otorisasi jenjang spesialisasi tutor (SEC-001)
-    if (auth.profile.role !== 'ADMIN') {
-      const studentData = normalizeSingleRelation(
-        session.students as unknown as
-          | { target_level: string }
-          | { target_level: string }[]
-      )
-      const allowedLevel = auth.profile.role.slice(6)
-
-      if (studentData?.target_level !== allowedLevel) {
-        return NextResponse.json(
-          {
-            error: `Akses ditolak: Anda hanya berwenang melihat evaluasi siswa jenjang ${
-              allowedLevel
-            }.`,
-          },
-          { status: 403 }
-        )
-      }
     }
 
     // 2. Ambil lembar respon jawaban siswa secara urut
@@ -148,10 +127,10 @@ export async function GET(
 
     interface PlacementEvalData {
       id: string
-      tutor_id: string
+      academic_id: string
       level_id: string
       placement_levels?: { level_name: string } | { level_name: string }[]
-      tutor_notes: string | null
+      academic_notes: string | null
       finalized_at: string
       profiles?: {
         full_name: string
@@ -199,7 +178,7 @@ export async function GET(
         | PlacementEvalData
         | PlacementEvalData[]
     )
-    const tutorProfile = normalizeSingleRelation(
+    const academicProfile = normalizeSingleRelation(
       evaluationData?.profiles as unknown as
         | { full_name: string }
         | { full_name: string }[]
@@ -224,8 +203,8 @@ export async function GET(
         ? {
             id: evaluationData.id,
             assignedLevel: normalizeSingleRelation(evaluationData.placement_levels as { level_name: string } | { level_name: string }[])?.level_name,
-            tutorNotes: evaluationData.tutor_notes,
-            tutorName: tutorProfile?.full_name || null,
+            academicNotes: evaluationData.academic_notes,
+            academicName: academicProfile?.full_name || null,
             finalizedAt: evaluationData.finalized_at,
           }
         : null,
@@ -245,18 +224,9 @@ export async function POST(
   { params }: { params: { sessionId: string } }
 ) {
   try {
-    const auth = await verifyStaffAuth(['ADMIN', 'TUTOR'])
+    const auth = await verifyStaffAuth(['ACADEMIC'])
     if (!auth.isAuthorized) {
       return auth.errorResponse
-    }
-
-    if (
-      !auth.profile.role.startsWith('TUTOR_')
-    ) {
-      return NextResponse.json(
-        { error: 'Akses ditolak: hanya tutor yang dapat menyimpan evaluasi siswa.' },
-        { status: 403 }
-      )
     }
 
     const sessionId = params.sessionId
@@ -270,12 +240,12 @@ export async function POST(
       )
     }
 
-    const { levelId, tutorNotes } = parsed.data
-    const tutorId = auth.profile.id
+    const { levelId, academicNotes } = parsed.data
+    const academicId = auth.profile.id
 
     const supabase = createAdminClient()
 
-    // 0. Validasi eksistensi sesi dan kecocokan jenjang spesialisasi tutor
+    // 0. Validasi eksistensi sesi dan jenjang siswa
     const { data: targetSession, error: targetSessionError } = await supabase
       .from('test_sessions')
       .select('id, status, students ( target_level )')
@@ -294,19 +264,6 @@ export async function POST(
         | { target_level: string }
         | { target_level: string }[]
     )
-    const allowedLevel = auth.profile.role.slice(6)
-
-    if (studentData?.target_level !== allowedLevel) {
-      return NextResponse.json(
-        {
-          error: `Akses ditolak: Anda hanya berwenang mengevaluasi siswa jenjang ${
-            allowedLevel
-          }.`,
-        },
-        { status: 403 }
-      )
-    }
-
     const { data: selectedPlacementLevel, error: placementLevelError } = await supabase
       .from('placement_levels')
       .select('id, target_level')
@@ -325,9 +282,9 @@ export async function POST(
       .upsert(
         {
           session_id: sessionId,
-          tutor_id: tutorId,
+          academic_id: academicId,
           level_id: levelId,
-          tutor_notes: tutorNotes || null,
+          academic_notes: academicNotes || null,
           finalized_at: new Date().toISOString(),
         },
         { onConflict: 'session_id' }

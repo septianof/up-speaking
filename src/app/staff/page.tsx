@@ -9,7 +9,7 @@ import { getActiveStaff } from "@/lib/staff-session";
  * Mengarahkan staf secara otomatis:
  * - Jika belum login -> /staff/login
  * - Jika sudah login sebagai Admin -> /staff/admin/dashboard
- * - Jika sudah login sebagai Tutor -> /staff/tutor/dashboard
+ * - Jika sudah login sebagai Akademik -> /staff/academic/dashboard
  */
 export default function StaffIndexPage() {
   const router = useRouter();
@@ -22,7 +22,7 @@ export default function StaffIndexPage() {
     } else if (staff.role === "ADMIN") {
       router.replace("/staff/admin/dashboard");
     } else {
-      router.replace("/staff/tutor/dashboard");
+      router.replace("/staff/academic/dashboard");
     }
   }, [router]);
 
