@@ -19,7 +19,6 @@ export type Database = {
           level_id: string
           session_id: string
           academic_id: string
-          academic_notes: string | null
         }
         Insert: {
           finalized_at?: string
@@ -27,7 +26,6 @@ export type Database = {
           level_id: string
           session_id: string
           academic_id: string
-          academic_notes?: string | null
         }
         Update: {
           finalized_at?: string
@@ -35,7 +33,6 @@ export type Database = {
           level_id?: string
           session_id?: string
           academic_id?: string
-          academic_notes?: string | null
         }
         Relationships: [
           {

@@ -97,7 +97,6 @@ CREATE TABLE IF NOT EXISTS public.placement_evaluations (
     session_id UUID UNIQUE NOT NULL REFERENCES public.test_sessions(id) ON DELETE CASCADE,
     academic_id UUID NOT NULL REFERENCES public.profiles(id) ON DELETE RESTRICT,
     level_id UUID NOT NULL REFERENCES public.placement_levels(id) ON DELETE RESTRICT,
-    academic_notes TEXT,
     finalized_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 

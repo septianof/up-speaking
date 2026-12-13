@@ -177,7 +177,6 @@ Mencatat penetapan level resmi siswa oleh Akademik.
 | `session_id` | `UUID` | **Foreign Key** ke `test_sessions.id` (unik, 1 sesi = 1 evaluasi final). |
 | `academic_id` | `UUID` | **Foreign Key** ke `profiles.id`, yaitu akun Akademik yang menetapkan level. |
 | `level_id` | `UUID` | Foreign Key ke `placement_levels.id`; level harus cocok dengan jenjang siswa pada sesi terkait. |
-| `academic_notes` | `TEXT` | Catatan evaluasi opsional. |
 | `finalized_at` | `TIMESTAMPTZ` | Waktu penetapan level resmi (default: `now()`). |
 
 ---
@@ -261,7 +260,6 @@ CREATE TABLE public.placement_evaluations (
     session_id UUID UNIQUE NOT NULL REFERENCES public.test_sessions(id) ON DELETE CASCADE,
     academic_id UUID NOT NULL REFERENCES public.profiles(id) ON DELETE RESTRICT,
     assigned_level VARCHAR(30) NOT NULL CHECK (assigned_level IN ('BEGINNER', 'INTERMEDIATE', 'ADVANCED')),
-    academic_notes TEXT,
     finalized_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 ```

@@ -12,7 +12,6 @@ export const revalidate = 0
 const finalizeEvaluationSchema = z.object({
   levelId: uuidSchema('Level penempatan tidak valid'),
   academicId: uuidSchema('ID Akademik tidak valid').optional(),
-  academicNotes: z.string().optional().nullable(),
 })
 
 export async function GET(
@@ -57,7 +56,6 @@ export async function GET(
           academic_id,
           level_id,
           placement_levels ( level_name ),
-          academic_notes,
           finalized_at,
           profiles (
             full_name
@@ -130,7 +128,6 @@ export async function GET(
       academic_id: string
       level_id: string
       placement_levels?: { level_name: string } | { level_name: string }[]
-      academic_notes: string | null
       finalized_at: string
       profiles?: {
         full_name: string
@@ -203,7 +200,6 @@ export async function GET(
         ? {
             id: evaluationData.id,
             assignedLevel: normalizeSingleRelation(evaluationData.placement_levels as { level_name: string } | { level_name: string }[])?.level_name,
-            academicNotes: evaluationData.academic_notes,
             academicName: academicProfile?.full_name || null,
             finalizedAt: evaluationData.finalized_at,
           }
@@ -240,7 +236,7 @@ export async function POST(
       )
     }
 
-    const { levelId, academicNotes } = parsed.data
+    const { levelId } = parsed.data
     const academicId = auth.profile.id
 
     const supabase = createAdminClient()
@@ -284,7 +280,6 @@ export async function POST(
           session_id: sessionId,
           academic_id: academicId,
           level_id: levelId,
-          academic_notes: academicNotes || null,
           finalized_at: new Date().toISOString(),
         },
         { onConflict: 'session_id' }

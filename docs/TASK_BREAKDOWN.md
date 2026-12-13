@@ -14,7 +14,7 @@ Keputusan stakeholder terbaru mengganti role tutor per jenjang dengan satu role 
 | ROLE-005 | Selaraskan navigasi dan label UI menjadi Akademik. Req: STAFF-ROLE. | Sidebar, layout staf, label role, judul halaman, dan navigasi Admin. | ROLE-003, ROLE-004. | UI menyebut Akademik dan tidak meminta jenjang akun; periksa sebagai Admin dan Akademik. | Done. Pengguna mengonfirmasi label dan navigasi sudah benar. |
 | ROLE-006 | Verifikasi migrasi, akses, serta alur staf dan siswa. Req: seluruh keputusan perubahan role. | Build aplikasi dan alur fungsional Admin, Akademik, dan siswa. | ROLE-002–ROLE-005. | npm run build lulus; verifikasi role, bank soal, evaluasi, laporan, dan alur siswa lulus; data soal dan level tetap tersedia. | Done. Pengguna mengonfirmasi pengujian alur lulus; hitung data read-only menunjukkan 140 soal, 520 opsi, dan 17 level; migrasi tercatat dan build lulus. |
 
-**Catatan implementasi:** Route halaman dan API untuk Akademik menggunakan nama `/staff/academic/*`, `/api/academic/*`, serta `/staff/admin/academics` dan `/api/admin/academics`. Kolom penilai evaluasi dan catatan kini menggunakan nama `academic_id` dan `academic_notes`.
+**Catatan implementasi:** Route halaman dan API untuk Akademik menggunakan nama `/staff/academic/*`, `/api/academic/*`, serta `/staff/admin/academics` dan `/api/admin/academics`. Kolom penilai evaluasi menggunakan nama `academic_id`.
 
 ## 1. Project and Artifact Context
 - **Project Title:** Rancang Bangun Sistem Informasi Tes Penempatan Berbasis Web Menggunakan Algoritma Fisher-Yates Shuffle (Studi Kasus: Up Speaking Learning Centre)

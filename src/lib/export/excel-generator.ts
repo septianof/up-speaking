@@ -13,7 +13,6 @@ export interface ReportItem {
   submittedAt?: string | null;
   assignedLevel?: string | null;
   academicName?: string | null;
-  academicNotes?: string | null;
   finalizedAt?: string | null;
 }
 

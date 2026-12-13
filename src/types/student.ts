@@ -72,7 +72,6 @@ export interface StudentSession {
   serverTimeOffsetMs?: number;
   completedAt?: string;
   finalLevel?: FinalLevel;
-  notes?: string;
   scorePercentage?: number;
   questions?: QuestionItem[];
 }

@@ -35,7 +35,6 @@ export async function GET(request: Request) {
           submitted_at,
           placement_evaluations (
             placement_levels ( level_name ),
-            academic_notes,
             finalized_at,
             profiles (
               full_name
@@ -65,7 +64,6 @@ export async function GET(request: Request) {
 
     interface ReportEval {
       placement_levels: { level_name: string } | { level_name: string }[]
-      academic_notes: string | null
       finalized_at: string
       profiles?: AcademicProfile
     }
@@ -92,7 +90,6 @@ export async function GET(request: Request) {
       elapsedSeconds: number
       submittedAt: string | null
       assignedLevel: string | null
-      academicNotes: string | null
       academicName: string | null
       finalizedAt: string | null
     }
@@ -138,7 +135,6 @@ export async function GET(request: Request) {
         elapsedSeconds: session?.elapsed_seconds ?? 0,
         submittedAt: session?.submitted_at || null,
         assignedLevel: normalizeSingleRelation(evalData?.placement_levels)?.level_name || null,
-        academicNotes: evalData?.academic_notes || null,
         academicName: academicProfile?.full_name || null,
         finalizedAt: evalData?.finalized_at || null,
       })

@@ -175,7 +175,7 @@ Entitas utama dalam sistem:
 5. **Test Session (Sesi Tes):** `id`, `student_id`, `started_at`, `expires_at`, `submitted_at`, `elapsed_seconds`, `score_percentage`, `device_token`, `status` (`IN_PROGRESS`, `COMPLETED`, `FINALIZED`, `RESET`).
 6. **Test Response (Jawaban Siswa):** `id`, `session_id`, `question_id`, `selected_option_id`, `display_order`, `synced_at`.
 7. **Placement Level:** `id`, `target_level`, `level_name`, `sort_order`; unik untuk pasangan jenjang dan nama level.
-8. **Placement Evaluation (Penetapan Level oleh Akademik):** `id`, `session_id`, `academic_id` (FK profil Akademik penilai), `level_id` (FK ke `placement_levels`), `academic_notes` (catatan opsional), `finalized_at`.
+8. **Placement Evaluation (Penetapan Level oleh Akademik):** `id`, `session_id`, `academic_id` (FK profil Akademik penilai), `level_id` (FK ke `placement_levels`), `finalized_at`.
 
 ---
 

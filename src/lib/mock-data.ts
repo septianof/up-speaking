@@ -17,7 +17,6 @@ export interface StudentRecord {
   answers?: Record<string, string>;
   elapsedSeconds?: number;
   finalLevel?: FinalLevel;
-  notes?: string;
   resetCount?: number;
   lastResetAt?: string;
   resetReason?: string;

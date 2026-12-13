@@ -22,7 +22,6 @@ interface ApiEvaluationItem {
   elapsedSeconds: number;
   assignedLevel?: FinalLevel | null;
   submittedAt?: string | null;
-  academicNotes?: string | null;
   createdAt: string;
 }
 
@@ -55,7 +54,6 @@ export default function TutorEvaluationsPage() {
       elapsedSeconds: e.elapsedSeconds,
       finalLevel: e.assignedLevel || undefined,
       submittedAt: e.submittedAt || undefined,
-      notes: e.academicNotes || undefined,
       createdAt: e.createdAt || new Date().toISOString(),
     }));
   }, [data]);
