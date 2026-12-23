@@ -32,7 +32,7 @@
 - **Dual-Model Access & Mandiri Staf:**
   1. *Staf (Admin & Akademik):* Autentikasi email dan password dikelola oleh **Supabase Auth**. Akun Admin pertama dibuat saat inisialisasi sistem, dan Admin memiliki wewenang membuat akun Akademik langsung dari aplikasi web menggunakan Supabase Admin Auth API.
   2. *Siswa (Student):* Akses berbasis identitas pendaftaran (**Nama Lengkap + Nomor HP**), dikelola secara mandiri melalui tabel database tanpa pembuatan akun user Supabase Auth.
-- **Format Dokumentasi Tanpa Diagram Mermaid:** Seluruh representasi arsitektur dan pemodelan basis data disajikan menggunakan format teks terstruktur, tabel kamus data, dan skrip SQL DDL murni.
+- **Format Diagram:** Diagram arsitektur, Use Case, Activity, Sequence, dan ERD disimpan dalam format Draw.io pada folder [`docs/diagrams`](diagrams/). Uraian teknis, kamus data, dan skrip SQL tetap dijelaskan dalam dokumen ini.
 
 ---
 
@@ -53,21 +53,23 @@
 
 ---
 
-## 4. System Architecture (Arsitektur Sistem Terstruktur)
+## 4. System Architecture (Arsitektur Sistem)
 
 Sistem dibangun menggunakan pola **Modern Monolith Serverless Architecture** yang terbagi ke dalam 3 lapisan utama:
+
+Gambaran hubungan pengguna, aplikasi di Vercel, dan layanan Supabase tersedia pada [Diagram Arsitektur Sistem](diagrams/Architecture.drawio).
 
 ### Lapisan 1: Client Layer (Perangkat Pengguna di Browser)
 1. **Perangkat Siswa (Mobile Smartphone, Tablet, PC):**
    - Menjalankan antarmuka Next.js React (Lembar Ujian Stepper satu soal per halaman).
-   - Menyimpan status pengerjaan lokal di `localStorage` (*Local Answer Caching*).
+   - Menyimpan status dan antrean jawaban di `localStorage` agar dapat disinkronkan setelah koneksi pulih.
    - Menjalankan timer hitung mundur berdasarkan `expires_at` dan selisih waktu server.
 2. **Perangkat Staf Lembaga (Admin & Akademik):**
    - Menjalankan Dashboard Staf Next.js React dengan Sidebar Navigasi di sisi kiri.
    - Mengelola sesi login melalui HttpOnly Session Cookies yang diterbitkan oleh Supabase Auth SSR.
 
 ### Lapisan 2: Vercel Serverless Layer (Logika Aplikasi & API Handlers)
-1. **Next.js Middleware (`middleware.ts`):**
+1. **Next.js Middleware (`src/middleware.ts`):**
    - Memverifikasi cookie session staf pada setiap rute terproteksi (`/staff/admin/*` dan `/staff/academic/*`).
    - Menerapkan Role-Based Access Control (RBAC): Akademik mendapat akses lintas jenjang; Admin tidak dapat menyimpan evaluasi. Pemeriksaan dilakukan di API server.
 2. **Algoritma Fisher-Yates Shuffle Engine (`lib/algorithms/fisher-yates.ts`):**
@@ -75,8 +77,8 @@ Sistem dibangun menggunakan pola **Modern Monolith Serverless Architecture** yan
 3. **Route Handlers (/api):**
    - `/api/student/*`: Verifikasi siswa, pembuatan sesi tes acak, autosave jawaban, dan pengumpulan nilai final.
    - `/api/admin/*`: Pendaftaran siswa, pembuatan akun Akademik (path saat ini `/api/admin/academics`), Soft Reset sesi tes, dan manajemen bank soal.
-   - `/api/academic/*`: Peninjauan jawaban siswa, penetapan level final beserta catatan evaluasi.
-   - `/api/reports/*`: Pembuatan berkas ekspor Excel (`.xlsx`) dan PDF (`.pdf`).
+   - `/api/academic/*`: Pengelolaan soal lintas jenjang, peninjauan jawaban, penetapan level final, dan data laporan.
+   - `/api/admin/reports` dan `/api/academic/reports`: Penyediaan data laporan; antarmuka staf mengekspor berkas Excel (`.xlsx`) atau PDF (`.pdf`).
 
 ### Lapisan 3: Supabase Managed Cloud Layer (Data & Autentikasi)
 1. **Supabase Auth Service:**
@@ -505,6 +507,6 @@ VALUES (
 - [x] Endpoint pembuatan akun staf telah tersedia; perubahan role dan label menjadi Akademik masih menunggu implementasi.
 - [x] Inisialisasi akun Admin pertama terdokumentasi jelas dengan skrip seeder `supabase/seed.sql`.
 - [x] ORM Prisma telah dihapus 100%, sistem murni menggunakan **Native Supabase Client** (`@supabase/supabase-js` dan `@supabase/ssr`).
-- [x] Seluruh diagram kode Mermaid telah dihapus dan digantikan oleh deskripsi terstruktur, tabel kamus data, dan skrip SQL DDL murni.
+- [x] Diagram arsitektur dan pemodelan sistem tersedia dalam format Draw.io di `docs/diagrams`; rincian teknis dan model data dijelaskan dalam dokumen ini.
 - [x] Algoritma Fisher-Yates Shuffle terdokumentasi dengan kode implementasi dan analisis kompleksitas $O(n)$.
 - [x] Seluruh kebutuhan `FR-001` s/d `FR-017` terpetakan 100% ke arsitektur teknis.

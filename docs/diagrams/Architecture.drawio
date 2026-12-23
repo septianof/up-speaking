@@ -1,0 +1,70 @@
+<mxfile host="app.diagrams.net" agent="Codex">
+  <diagram id="system-architecture" name="Arsitektur Sistem">
+    <mxGraphModel dx="1510" dy="982" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1280" pageHeight="900" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" parent="1" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;fontSize=24;fontStyle=1;fontColor=#1E293B;" value="Arsitektur Sistem Up Speaking Placement Test" vertex="1">
+          <mxGeometry height="48" width="1040" x="120" y="24" as="geometry" />
+        </mxCell>
+        <mxCell id="client-label" parent="1" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;fontSize=18;fontStyle=1;fontColor=#1E293B;" value="CLIENT (PENGGUNA)" vertex="1">
+          <mxGeometry height="32" width="800" x="240" y="92" as="geometry" />
+        </mxCell>
+        <mxCell id="admin" parent="1" style="shape=umlActor;html=1;outlineConnect=0;fillColor=#FFFFFF;strokeColor=#3D98D6;verticalLabelPosition=bottom;verticalAlign=top;fontSize=15;fontColor=#1E293B;strokeWidth=1.7;" value="Admin" vertex="1">
+          <mxGeometry height="58" width="36" x="330" y="132" as="geometry" />
+        </mxCell>
+        <mxCell id="student" parent="1" style="shape=umlActor;html=1;outlineConnect=0;fillColor=#FFFFFF;strokeColor=#3D98D6;verticalLabelPosition=bottom;verticalAlign=top;fontSize=15;fontColor=#1E293B;strokeWidth=1.7;" value="Siswa" vertex="1">
+          <mxGeometry height="58" width="36" x="622" y="132" as="geometry" />
+        </mxCell>
+        <mxCell id="academic" parent="1" style="shape=umlActor;html=1;outlineConnect=0;fillColor=#FFFFFF;strokeColor=#3D98D6;verticalLabelPosition=bottom;verticalAlign=top;fontSize=15;fontColor=#1E293B;strokeWidth=1.7;" value="Akademik" vertex="1">
+          <mxGeometry height="58" width="36" x="914" y="132" as="geometry" />
+        </mxCell>
+        <mxCell id="browser" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#FFFFFF;strokeColor=#3D98D6;strokeWidth=1.7;fontSize=16;fontColor=#1E293B;align=center;verticalAlign=middle;spacingTop=52;" value="&lt;div&gt;&lt;b&gt;&lt;br&gt;&lt;/b&gt;&lt;/div&gt;&lt;b&gt;WEB BROWSER&lt;/b&gt;&lt;br&gt;Antarmuka aplikasi&lt;br&gt;Jawaban siswa disimpan lokal saat offline" vertex="1">
+          <mxGeometry height="150" width="990" x="145" y="250" as="geometry" />
+        </mxCell>
+        <mxCell id="browser-screen" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=none;strokeColor=#3D98D6;strokeWidth=2;" value="" vertex="1">
+          <mxGeometry height="38" width="60" x="610" y="270" as="geometry" />
+        </mxCell>
+        <mxCell id="browser-stand" parent="1" style="line;html=1;strokeColor=#3D98D6;strokeWidth=2;" value="" vertex="1">
+          <mxGeometry height="10" width="24" x="628" y="310" as="geometry" />
+        </mxCell>
+        <mxCell id="browser-base" parent="1" style="line;html=1;strokeColor=#3D98D6;strokeWidth=2;" value="" vertex="1">
+          <mxGeometry height="2" width="40" x="620" y="320" as="geometry" />
+        </mxCell>
+        <mxCell id="server" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#FFFFFF;strokeColor=#3D98D6;strokeWidth=1.7;fontSize=16;fontColor=#1E293B;align=center;verticalAlign=middle;spacingTop=58;" value="&lt;b&gt;APPLICATION SERVER&lt;/b&gt;&lt;br&gt;Next.js di Vercel&lt;br&gt;Antarmuka API, proses tes, dan pemeriksaan akses" vertex="1">
+          <mxGeometry height="160" width="990" x="145" y="465" as="geometry" />
+        </mxCell>
+        <mxCell id="server-unit-1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=5;fillColor=none;strokeColor=#3D98D6;strokeWidth=2;" value="" vertex="1">
+          <mxGeometry height="15" width="48" x="616" y="481" as="geometry" />
+        </mxCell>
+        <mxCell id="server-unit-2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=5;fillColor=none;strokeColor=#3D98D6;strokeWidth=2;" value="" vertex="1">
+          <mxGeometry height="15" width="48" x="616" y="500" as="geometry" />
+        </mxCell>
+        <mxCell id="server-unit-3" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=5;fillColor=none;strokeColor=#3D98D6;strokeWidth=2;" value="" vertex="1">
+          <mxGeometry height="15" width="48" x="616" y="519" as="geometry" />
+        </mxCell>
+        <mxCell id="database" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#FFFFFF;strokeColor=#3D98D6;strokeWidth=1.7;fontSize=16;fontColor=#1E293B;align=center;verticalAlign=middle;spacingTop=62;" value="&lt;b&gt;SUPABASE&lt;/b&gt;&lt;br&gt;Auth untuk login staf&lt;br&gt;PostgreSQL untuk data aplikasi&lt;br&gt;Storage untuk gambar soal" vertex="1">
+          <mxGeometry height="170" width="990" x="145" y="695" as="geometry" />
+        </mxCell>
+        <mxCell id="database-icon" parent="1" style="shape=cylinder3;html=1;boundedLbl=1;backgroundOutline=1;size=12;fillColor=#FFFFFF;strokeColor=#3D98D6;strokeWidth=2;" value="" vertex="1">
+          <mxGeometry height="42" width="36" x="622" y="713" as="geometry" />
+        </mxCell>
+        <mxCell id="users-browser" edge="1" parent="1" source="student" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;startArrow=block;startFill=1;endArrow=block;endFill=1;strokeColor=#64748B;strokeWidth=1.7;" target="browser" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="admin-browser" edge="1" parent="1" source="admin" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;startArrow=block;startFill=1;endArrow=block;endFill=1;strokeColor=#64748B;strokeWidth=1.7;" target="browser" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="academic-browser" edge="1" parent="1" source="academic" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;startArrow=block;startFill=1;endArrow=block;endFill=1;strokeColor=#64748B;strokeWidth=1.7;" target="browser" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="browser-server" edge="1" parent="1" source="browser" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;startArrow=block;startFill=1;endArrow=block;endFill=1;strokeColor=#64748B;strokeWidth=1.7;fontSize=13;fontColor=#334155;labelBackgroundColor=#FFFFFF;" target="server" value="HTTPS&lt;br&gt;web dan API">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="server-database" edge="1" parent="1" source="server" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;startArrow=block;startFill=1;endArrow=block;endFill=1;strokeColor=#64748B;strokeWidth=1.7;fontSize=13;fontColor=#334155;labelBackgroundColor=#FFFFFF;" target="database" value="Supabase API&lt;br&gt;data dan autentikasi">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

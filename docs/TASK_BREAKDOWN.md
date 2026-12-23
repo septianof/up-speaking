@@ -34,7 +34,7 @@ Keputusan stakeholder terbaru mengganti role tutor per jenjang dengan satu role 
   - Stack: Next.js (App Router, TypeScript, Tailwind CSS), Framer Motion, Native Supabase Client (`@supabase/supabase-js`, `@supabase/ssr`), ExcelJS, jsPDF.
   - Arsitektur: Monolith Serverless di Vercel dengan basis data managed PostgreSQL di Supabase.
   - Strategi Pelaksanaan Terpilih: **Frontend-First (Opsi B)** — Membangun fondasi desain dan seluruh komponen serta halaman antarmuka (UI) interaktif dengan mock data terlebih dahulu, dilanjutkan dengan integrasi database, logika bisnis backend (Fisher-Yates Shuffle, Supabase Auth, API Handlers), dan pengujian akhir.
-  - Format Visual: Seluruh dokumentasi disajikan menggunakan teks terstruktur murni tanpa kode diagram Mermaid.
+  - Format Visual: Diagram arsitektur dan pemodelan sistem menggunakan Draw.io di `docs/diagrams`; uraian tugas dan keputusan tetap memakai teks terstruktur.
 - **Unresolved Questions:** Tidak ada pertanyaan terbuka yang memblokir perencanaan; seluruh ruang lingkup MVP telah terkunci.
 
 ---
@@ -429,6 +429,6 @@ FASE 6: PENGUJIAN SISTEM & RILIS VERCEL
 - [x] Dokumen memuat 20 tugas terperinci (`TASK-001` s/d `TASK-020`) yang saling terhubung secara logis dan terbagi ke dalam 6 fase yang jelas.
 - [x] Strategi Frontend-First tercermin dengan jelas pada pembagian fase (UI diselesaikan dan divalidasi di Fase 2 & 3, disusul integrasi backend di Fase 4 & 5).
 - [x] Seluruh kebutuhan fungsional `FR-001` hingga `FR-017` terpetakan 100% (*Covered*) pada Matriks Traceability.
-- [x] Seluruh diagram kode Mermaid telah dihilangkan dan digantikan oleh deskripsi terstruktur murni.
+- [x] Diagram arsitektur dan pemodelan sistem disimpan sebagai file Draw.io di `docs/diagrams`.
 - [x] Setiap tugas memiliki kriteria penerimaan (*acceptance criteria*) dan metode verifikasi yang konkret.
 - [x] Tabel Progress Tracker terpasang di bagian depan dokumen untuk memudahkan pemantauan lintas sesi/AI.
