@@ -1,9 +1,37 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
+import { createHmac } from 'crypto'
+import { verifyStaffAuth } from '@/lib/supabase/auth-guard'
 import {
   createStudentToken,
   verifyStudentToken,
 } from '@/lib/student-token'
 import { getClientIp, checkRateLimit } from '@/lib/rate-limiter'
+
+const { mockGetUser, mockSingleProfile } = vi.hoisted(() => ({
+  mockGetUser: vi.fn(),
+  mockSingleProfile: vi.fn(),
+}))
+
+vi.mock('@/lib/supabase/server', () => ({
+  createClient: () => ({ auth: { getUser: mockGetUser } }),
+}))
+
+vi.mock('@/lib/supabase/admin', () => ({
+  createAdminClient: () => ({
+    from: () => ({
+      select: () => ({ eq: () => ({ single: mockSingleProfile }) }),
+    }),
+  }),
+}))
+
+const signTokenPayload = (payload: string) => {
+  const encodedPayload = Buffer.from(payload).toString('base64url')
+  const secret = process.env.STUDENT_TOKEN_SECRET || process.env.SUPABASE_SERVICE_ROLE_KEY!
+  const signature = createHmac('sha256', secret)
+    .update(encodedPayload)
+    .digest('base64url')
+  return `${encodedPayload}.${signature}`
+}
 
 describe('Security Controls & Token Verification', () => {
   const originalEnv = process.env
@@ -13,9 +41,18 @@ describe('Security Controls & Token Verification', () => {
     process.env = { ...originalEnv }
     process.env.SUPABASE_SERVICE_ROLE_KEY =
       'test-service-role-key-with-sufficient-length-for-hmac-sha256'
+    mockGetUser.mockResolvedValue({
+      data: { user: { id: 'staff-1', email: 'staff@example.com' } },
+      error: null,
+    })
+    mockSingleProfile.mockResolvedValue({
+      data: { id: 'staff-1', role: 'ACADEMIC' },
+      error: null,
+    })
   })
 
   afterEach(() => {
+    vi.useRealTimers()
     process.env = originalEnv
   })
 
@@ -56,6 +93,19 @@ describe('Security Controls & Token Verification', () => {
     expect(verifyStudentToken('malformed-token')).toBeNull()
   })
 
+  it('harus menolak token dengan payload yang sudah kedaluwarsa', () => {
+    const token = signTokenPayload(JSON.stringify({
+      studentId: 'e0000000-0000-0000-0000-000000000001',
+      createdAt: Date.now() - 7 * 24 * 60 * 60 * 1000 - 1,
+    }))
+
+    expect(verifyStudentToken(token)).toBeNull()
+  })
+
+  it('harus menolak payload JSON rusak dengan signature yang valid', () => {
+    expect(verifyStudentToken(signTokenPayload('{invalid json'))).toBeNull()
+  })
+
   it('harus melempar error (fail-closed) jika secret token tidak dikonfigurasi', () => {
     delete process.env.STUDENT_TOKEN_SECRET
     delete process.env.SUPABASE_SERVICE_ROLE_KEY
@@ -92,96 +142,60 @@ describe('Security Controls & Token Verification', () => {
     expect(checkRateLimit(testKey, config).success).toBe(false)
   })
 
-  it('harus membatasi dan mengisolasi hak akses jenjang sesuai peran tutor (SEC-001 & SEC-002)', () => {
-    const getEnforcedLevel = (role: string, requestedLevel: string) => {
-      if (role === 'ADMIN') return requestedLevel
-      return role === 'TUTOR_ELEMENTARY' ? 'ELEMENTARY' : 'HIGH_SCHOOL'
-    }
+  it('membuka jendela permintaan baru setelah rate limit kedaluwarsa', () => {
+    const testKey = `expired-window-${Date.now()}`
+    const config = { maxRequests: 1, windowMs: 1_000 }
+    const startTime = new Date('2026-01-01T00:00:00.000Z')
 
-    // Tutor Elementary tidak boleh mengakses jenjang High School meskipun mengirim parameter 'HIGH_SCHOOL'
-    expect(getEnforcedLevel('TUTOR_ELEMENTARY', 'HIGH_SCHOOL')).toBe('ELEMENTARY')
-    expect(getEnforcedLevel('TUTOR_ELEMENTARY', 'ALL')).toBe('ELEMENTARY')
+    vi.useFakeTimers()
+    vi.setSystemTime(startTime)
 
-    // Tutor High School tidak boleh mengakses jenjang Elementary meskipun mengirim parameter 'ELEMENTARY'
-    expect(getEnforcedLevel('TUTOR_HIGH_SCHOOL', 'ELEMENTARY')).toBe('HIGH_SCHOOL')
-    expect(getEnforcedLevel('TUTOR_HIGH_SCHOOL', 'ALL')).toBe('HIGH_SCHOOL')
+    expect(checkRateLimit(testKey, config).success).toBe(true)
+    expect(checkRateLimit(testKey, config).success).toBe(false)
 
-    // Admin bebas mengakses parameter apa pun yang diminta
-    expect(getEnforcedLevel('ADMIN', 'HIGH_SCHOOL')).toBe('HIGH_SCHOOL')
-    expect(getEnforcedLevel('ADMIN', 'ALL')).toBe('ALL')
+    vi.setSystemTime(new Date(startTime.getTime() + config.windowMs + 1))
+    expect(checkRateLimit(testKey, config)).toMatchObject({
+      success: true,
+      remaining: 0,
+    })
   })
 
-  it('harus memvalidasi guard proteksi penghapusan akun tutor (Opsi A: Self-deletion, Role Guard, & Evaluation History)', () => {
-    interface TutorDeleteCheckInput {
-      currentAdminId: string
-      targetId: string
-      targetRole: 'ADMIN' | 'TUTOR_ELEMENTARY' | 'TUTOR_HIGH_SCHOOL'
-      evaluationCount: number
-    }
+  it('mengizinkan Akademik pada endpoint Akademik', async () => {
+    const result = await verifyStaffAuth(['ACADEMIC'])
 
-    const checkTutorDeletion = (input: TutorDeleteCheckInput): { allowed: boolean; error?: string } => {
-      // 1. Self-deletion guard
-      if (input.targetId === input.currentAdminId) {
-        return { allowed: false, error: 'Tindakan ditolak: Anda tidak dapat menghapus akun Anda sendiri.' }
-      }
-      // 2. Role guard (Admin tidak boleh dihapus melalui endpoint tutor)
-      if (input.targetRole === 'ADMIN') {
-        return { allowed: false, error: 'Tindakan ditolak: Akun administrator tidak dapat dihapus melalui menu ini.' }
-      }
-      // 3. Opsi A: Foreign key check (placement evaluations history)
-      if (input.evaluationCount > 0) {
-        return {
-          allowed: false,
-          error: 'Akun pengajar ini tidak dapat dihapus karena telah memiliki riwayat penilaian placement test siswa (diperlukan untuk arsip laporan lembaga).',
-        }
-      }
-      return { allowed: true }
-    }
+    expect(result.isAuthorized).toBe(true)
+    if (result.isAuthorized) expect(result.profile.role).toBe('ACADEMIC')
+  })
 
-    const adminId = 'a0000000-0000-0000-0000-000000000001'
-    const otherAdminId = 'a0000000-0000-0000-0000-000000000002'
-    const tutorWithEvals = 't0000000-0000-0000-0000-000000000001'
-    const freshTutor = 't0000000-0000-0000-0000-000000000002'
-
-    // Kasus 1: Admin mencoba menghapus akunnya sendiri -> DITOLAK
-    const resSelf = checkTutorDeletion({
-      currentAdminId: adminId,
-      targetId: adminId,
-      targetRole: 'ADMIN',
-      evaluationCount: 0,
+  it('mengizinkan Admin pada endpoint Admin', async () => {
+    mockSingleProfile.mockResolvedValue({
+      data: { id: 'staff-1', role: 'ADMIN' },
+      error: null,
     })
-    expect(resSelf.allowed).toBe(false)
-    expect(resSelf.error).toContain('tidak dapat menghapus akun Anda sendiri')
 
-    // Kasus 2: Admin mencoba menghapus akun admin lain lewat endpoint tutor -> DITOLAK
-    const resOtherAdmin = checkTutorDeletion({
-      currentAdminId: adminId,
-      targetId: otherAdminId,
-      targetRole: 'ADMIN',
-      evaluationCount: 0,
-    })
-    expect(resOtherAdmin.allowed).toBe(false)
-    expect(resOtherAdmin.error).toContain('Akun administrator tidak dapat dihapus')
+    const result = await verifyStaffAuth(['ADMIN'])
 
-    // Kasus 3: Tutor sudah punya riwayat penilaian siswa -> DITOLAK (Opsi A)
-    const resWithEval = checkTutorDeletion({
-      currentAdminId: adminId,
-      targetId: tutorWithEvals,
-      targetRole: 'TUTOR_ELEMENTARY',
-      evaluationCount: 5,
-    })
-    expect(resWithEval.allowed).toBe(false)
-    expect(resWithEval.error).toContain('telah memiliki riwayat penilaian placement test siswa')
+    expect(result.isAuthorized).toBe(true)
+    if (result.isAuthorized) expect(result.profile.role).toBe('ADMIN')
+  })
 
-    // Kasus 4: Tutor baru tanpa riwayat penilaian -> DIIZINKAN
-    const resFresh = checkTutorDeletion({
-      currentAdminId: adminId,
-      targetId: freshTutor,
-      targetRole: 'TUTOR_HIGH_SCHOOL',
-      evaluationCount: 0,
+  it('menolak Admin pada endpoint yang hanya boleh diakses Akademik', async () => {
+    mockSingleProfile.mockResolvedValue({
+      data: { id: 'staff-1', role: 'ADMIN' },
+      error: null,
     })
-    expect(resFresh.allowed).toBe(true)
-    expect(resFresh.error).toBeUndefined()
+
+    const result = await verifyStaffAuth(['ACADEMIC'])
+
+    expect(result.isAuthorized).toBe(false)
+    if (!result.isAuthorized) expect(result.errorResponse.status).toBe(403)
+  })
+
+  it('menolak Akademik pada endpoint yang hanya boleh diakses Admin', async () => {
+    const result = await verifyStaffAuth(['ADMIN'])
+
+    expect(result.isAuthorized).toBe(false)
+    if (!result.isAuthorized) expect(result.errorResponse.status).toBe(403)
   })
 })
 

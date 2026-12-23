@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { fisherYatesShuffle } from '@/lib/algorithms/fisher-yates';
+import { fisherYatesShuffle, seededFisherYatesShuffle } from '@/lib/algorithms/fisher-yates';
 
 describe('Algoritma Fisher-Yates (Durstenfeld / Knuth) Shuffle', () => {
   it('harus mempertahankan panjang array yang sama persis (Length Invariance)', () => {
@@ -83,5 +83,26 @@ describe('Algoritma Fisher-Yates (Durstenfeld / Knuth) Shuffle', () => {
     // Nilai kritis Chi-Square untuk df=5 pada tingkat signifikansi p=0.001 adalah 20.515.
     // Jika chiSquare < 20.515, kita gagal menolak hipotesis nol bahwa permutasi terdistribusi seragam.
     expect(chiSquare).toBeLessThan(20.515);
+  });
+});
+
+describe('Seeded Fisher-Yates Shuffle', () => {
+  it('menangani seed kosong dan array kosong atau satu elemen', () => {
+    expect(seededFisherYatesShuffle([], '')).toEqual([]);
+    expect(seededFisherYatesShuffle(['satu'], '')).toEqual(['satu']);
+  });
+
+  it('menjalankan hashing seed ketika array hanya memiliki satu elemen', () => {
+    expect(seededFisherYatesShuffle(['satu'], 'abc')).toEqual(['satu']);
+  });
+
+  it('menghasilkan urutan konsisten dan mempertahankan semua elemen saat array diacak', () => {
+    const original = ['A', 'B', 'C', 'D'];
+    const first = seededFisherYatesShuffle(original, 'session-question');
+    const second = seededFisherYatesShuffle(original, 'session-question');
+
+    expect(second).toEqual(first);
+    expect([...first].sort()).toEqual([...original].sort());
+    expect(original).toEqual(['A', 'B', 'C', 'D']);
   });
 });
